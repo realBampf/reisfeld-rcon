@@ -1,0 +1,287 @@
+/*
+ * REISFELDRCON
+ * Matrix Interface v1
+ * Custom community theme
+ */
+
+:root,
+body.dark-theme {
+    --bg-primary: #050805;
+    --bg-secondary: #0b120c;
+    --bg-panel: #101a12;
+    --bg-input: #0b140d;
+
+    --card-bg: #101a12;
+    --input-bg: #0b140d;
+
+    --text-primary: #e0f5e2;
+    --text-secondary: #a2cbaa;
+    --text-muted: #789581;
+
+    --primary-color: #35de73;
+    --accent-color: #35de73;
+
+    --accent-primary: #35de73;
+    --accent-secondary: #1ca653;
+
+    --border-color: #294933;
+
+    --success-color: #35de73;
+    --warning-color: #e4c56b;
+    --error-color: #f07575;
+
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 5px;
+
+    color-scheme: dark;
+}
+
+html,
+body {
+    background: #050805 !important;
+    color: #e0f5e2;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
+}
+
+body {
+    min-height: 100vh;
+    background-image:
+        linear-gradient(
+            135deg,
+            rgba(30, 100, 48, 0.06),
+            transparent 46%
+        ) !important;
+}
+
+/* Calibri ueberall ausser Code und ASCII */
+body,
+button,
+input,
+select,
+textarea,
+table,
+label {
+    font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
+}
+
+pre,
+code,
+.ascii-brand {
+    font-family: Consolas, "Courier New", monospace !important;
+}
+
+/* Kopfbereich */
+.header-wrapper {
+    background:
+        linear-gradient(
+            110deg,
+            #101d13,
+            #0b120c 70%
+        ) !important;
+
+    border-bottom: 2px solid #278447 !important;
+    padding: 22px 24px !important;
+}
+
+.header-left h1,
+.header-wrapper h1 {
+    color: #caffd6 !important;
+    font-size: clamp(21px, 2vw, 28px);
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-shadow: 0 0 12px rgba(53, 222, 115, 0.10);
+}
+
+.subtitle {
+    color: #9aba9f !important;
+    letter-spacing: 0.35px;
+}
+
+/* Panels und Karten */
+.card,
+#interfaceCard,
+.seeding-page,
+.seeding-stat,
+[data-command-card] {
+    background: #101a12 !important;
+    border-color: #294933 !important;
+    border-radius: 4px !important;
+    box-shadow:
+        0 2px 14px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Buttons */
+button,
+.menu-button,
+.copy-button,
+.dev-mode-button {
+    border-radius: 3px !important;
+    border: 1px solid #32593c !important;
+
+    background: #15271a !important;
+    color: #d8f5de !important;
+
+    box-shadow: none !important;
+    transition:
+        background 130ms ease,
+        border-color 130ms ease,
+        color 130ms ease !important;
+}
+
+button:hover:not(:disabled),
+.menu-button:hover,
+.copy-button:hover {
+    background: #1e3926 !important;
+    border-color: #35de73 !important;
+    color: #ffffff !important;
+    transform: none !important;
+}
+
+button.active,
+.menu-button.active,
+button[aria-selected="true"] {
+    background: #1b4a2b !important;
+    border-color: #35de73 !important;
+    color: #d8ffe2 !important;
+}
+
+/* Eingabefelder */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+    background: #09120b !important;
+    color: #e0f5e2 !important;
+    border: 1px solid #315640 !important;
+    border-radius: 3px !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 1px solid #35de73 !important;
+    box-shadow: none !important;
+}
+
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: #35de73;
+}
+
+/* Tabellen */
+table {
+    border-collapse: collapse;
+}
+
+th {
+    background: #17291b !important;
+    color: #aaf2bb !important;
+}
+
+td {
+    border-color: #294933 !important;
+}
+
+tbody tr:hover {
+    background: #16281b !important;
+}
+
+/* Monitore */
+.seeding-header {
+    border-bottom: 1px solid #294933;
+}
+
+.seeding-pill {
+    background: #183722 !important;
+    color: #90efaa !important;
+    border: 1px solid #347b4a !important;
+    border-radius: 3px !important;
+}
+
+/* Chat Editor darf nicht abgeschnitten werden */
+#interfaceCard:has(#chatConfigContent),
+#interfaceCard:has(#chatConfigContent) .seeding-page,
+#chatConfigContent,
+#chatCommandCards {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+/* Schmale technische Scrollbars */
+* {
+    scrollbar-color: #345b3c #0b130d;
+    scrollbar-width: thin;
+}
+
+/* Kein pulsierendes Neon */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* REISFELDRCON MONITOR CARD REFINEMENT */
+
+.seeding-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #315640;
+}
+
+.seeding-header h2 {
+    color: #caffd6;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.seeding-stats {
+    display: grid;
+    gap: 14px;
+}
+
+.seeding-stat {
+    background: #101a12 !important;
+    border: 1px solid #294933 !important;
+    border-radius: 3px !important;
+    padding: 16px;
+}
+
+.seeding-stat > span,
+.seeding-stat > small {
+    color: #90ae96;
+}
+
+.seeding-stat > strong {
+    color: #ddffe5;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.seeding-page h3 {
+    color: #b8f6c6;
+    letter-spacing: 0.3px;
+}
+
+.seeding-page p {
+    color: #a4c1aa;
+}
+
+@media (max-width: 700px) {
+    .seeding-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .seeding-stat {
+        padding: 12px;
+    }
+}

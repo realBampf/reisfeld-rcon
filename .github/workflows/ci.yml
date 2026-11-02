@@ -1,0 +1,23 @@
+name: Verify suite
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: go test -race -timeout 90s ./...
+      - run: node --test frontend/tests/*.test.mjs
+      - run: sudo python3 -m unittest discover -s deploy -p 'test_*.py'
+      - run: bash -n install.sh
+      - run: docker build --target runtime -f Dockerfile.suite -t reisfeld-rcon:ci .

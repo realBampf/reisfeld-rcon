@@ -1,0 +1,55 @@
+﻿/* ReisfeldRCON Chat Monitor – Scroll- und Layout-Fix */
+
+#interfaceCard:has(#chatConfigContent) {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0;
+    overflow: visible !important;
+}
+
+#interfaceCard:has(#chatConfigContent) .seeding-page {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+#chatConfigContent {
+    display: block;
+    position: static;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+#chatCommandCards {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+#chatCommandCards [data-command-card] {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+}
+
+#chatConfigContent textarea {
+    min-height: 110px;
+    box-sizing: border-box;
+}
+
+#chatConfigContent input[type="range"] {
+    display: block;
+    width: 100%;
+}
+
+#chatConfigContent #chatSaveConfig {
+    min-height: 42px;
+}
+
+@media (max-width: 768px) {
+    #chatConfigContent [data-command-card] {
+        padding: 14px !important;
+    }
+}

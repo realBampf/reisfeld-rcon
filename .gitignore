@@ -1,0 +1,51 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Go binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/bin/
+
+# Vendor
+/vendor/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+tmp/
+temp/
+**/.env
+dist/
+deploy/data/
+**/__pycache__/
+**/*.pyc
+**/*.sqlite*
+**/*.db
+**/runtime/
+*.tar
+*.tar.gz
+*.zip
+config/chat-config.json
+seeding-config.live.json
+**/settings.json
+**/compose.json
+*.bak
+backup*/

@@ -1,0 +1,8 @@
+# Replace the domain and password hash before enabling this configuration.
+# Generate a hash with: caddy hash-password
+rcon.example.com {
+    basic_auth {
+        admin REPLACE_WITH_CADDY_PASSWORD_HASH
+    }
+    reverse_proxy 127.0.0.1:8081
+}

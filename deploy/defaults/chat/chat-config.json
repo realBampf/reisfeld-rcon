@@ -1,0 +1,29 @@
+{
+  "commands": {
+    "help": {
+      "enabled": true,
+      "reply": "SERVER COMMANDS: !help, !discord, !rules, !seed, !admin GRUND",
+      "cooldownSeconds": 20
+    },
+    "discord": {
+      "enabled": false,
+      "reply": "https://discord.gg/YOUR_INVITE",
+      "cooldownSeconds": 30
+    },
+    "rules": {
+      "enabled": true,
+      "reply": "Fair Play. Kein absichtlicher Teamkill oder Griefing. Squadleads muessen kommunizieren.",
+      "cooldownSeconds": 30
+    },
+    "seed": {
+      "enabled": true,
+      "reply": "Bis 40 Spieler nur um den mittleren Punkt kaempfen. Feindliche Sektoren nicht betreten.",
+      "cooldownSeconds": 30
+    },
+    "admin": {
+      "enabled": true,
+      "reply": "",
+      "cooldownSeconds": 120
+    }
+  }
+}

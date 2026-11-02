@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReisfeldRCON – Dokumentation / Documentation</title>
+<style>body{font:16px/1.7 system-ui,sans-serif;max-width:860px;margin:auto;padding:24px;background:#0b120c;color:#e0f5e2}a{color:#8feeaa}pre{overflow:auto;padding:16px;background:#15271a}section{margin:48px 0}code{overflow-wrap:anywhere}</style></head>
+<body><nav><a href="#de">Deutsch</a> · <a href="#en">English</a> · <a href="/">ReisfeldRCON</a></nav>
+<h1>ReisfeldRCON Suite</h1>
+<section id="de" lang="de"><h2>Bedienung und Installation</h2>
+<p>Die Suite vereint Webverwaltung, Seeding, Begrüßung, Squad-/Mic-Hinweise, Chatbefehle und persistente VIP-Vergabe. Oben in der Oberfläche zwischen Deutsch und Englisch wechseln.</p>
+<p>Im Komplettpaket liegen die vollständigen Anleitungen <code>docs/INSTALL.de.md</code> und <code>docs/INSTALL.en.md</code>. Eine Neuinstallation auf Linux/amd64 startet mit:</p>
+<pre>sudo bash install.sh install</pre>
+<p>Neue Installationen beginnen im Trockenlauf. Nachrichten, Bestrafungen und VIP-Verwaltung bewusst über <code>manage.py mode</code> freigeben. Zugang ausschließlich lokal über SSH-Tunnel oder über einen HTTPS-Proxy mit Anmeldung einrichten.</p>
+<p>Die Betriebsübersicht zeigt echte Modulaktivität. VIP-Aufträge bleiben bei Neustarts erhalten. „VIP hinzufügen“ schützt manuelle VIPs dauerhaft vor automatischem Entzug. Unbekannte Offline-Namen werden bei späteren Abfragen ergänzt.</p>
+<p>Die allgemeinen Monitoreinstellungen werden gespeichert, jedoch noch nicht auf alle laufenden Module angewendet. Chat-Einstellungen werden automatisch nachgeladen. Gespeicherte Chatantworten und rohe Serverdaten werden beim Sprachwechsel nicht übersetzt.</p></section>
+<section id="en" lang="en"><h2>Usage and installation</h2>
+<p>The suite combines web administration, seeding, welcome messages, squad/microphone reminders, chat commands and persistent VIP rewards. Switch between English and German at the top of the interface.</p>
+<p>The full package includes <code>docs/INSTALL.en.md</code> and <code>docs/INSTALL.de.md</code>. To install on Linux/amd64:</p>
+<pre>sudo bash install.sh install</pre>
+<p>New installations start in dry-run mode. Explicitly enable messages, punishment and VIP management through <code>manage.py mode</code>. Access the UI through an SSH tunnel or an authenticated HTTPS reverse proxy.</p>
+<p>The operations overview reports actual module activity. VIP jobs survive restarts. “Add VIP” permanently protects manual VIPs from automatic removal. Previously unknown offline names are filled in after later queries.</p>
+<p>General monitor settings are saved but are not yet applied to every running module. Chat settings reload automatically. Saved chat replies and raw server data are not translated when switching language.</p></section>
+<footer>ReisfeldRCON · Development: BAMPF · Based on Slappy’s HLL RCON · MIT License</footer>
+</body></html>

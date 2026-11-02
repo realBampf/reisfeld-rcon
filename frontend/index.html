@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ReisfeldRCON - Vietnam Operations</title>
+    <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico" />
+    <link rel="stylesheet" href="/styles/main.css?v=0.10.0" />
+    <link rel="stylesheet" href="/styles/components/operations.css?v=0.10.0" />
+    <link rel="stylesheet" href="/styles/components/buttons.css?v=0.10.0" />
+    <link rel="stylesheet" href="/styles/components/commands.css?v=0.10.0" />
+    <link rel="stylesheet" href="/styles/components/connection.css?v=0.10.0" />
+    <link rel="stylesheet" href="/styles/components/response.css?v=0.10.0" />
+    <link rel="stylesheet" href="/styles/components/players.css?v=0.10.0" />
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/highlight/atom-one-dark.min.css"
+    />
+    <script src="/assets/vendor/highlight/highlight.min.js"></script>
+    <script src="/assets/vendor/highlight/json.min.js"></script>
+      <link rel="stylesheet" href="/styles/components/seeding.css?v=0.10.0" />
+      <link rel="stylesheet" href="/styles/components/monitor-chat.css?v=0.10.0">
+    <link rel="stylesheet" href="/styles/components/reisfeld-matrix.css?v=0.10.0">
+    <link rel="stylesheet" href="/styles/components/mobile.css?v=0.10.0">
+</head>
+  <body class="dark-theme">
+    <div class="container">
+      <div class="card">
+        <div class="header-wrapper">
+          <div class="header-left">
+            <h1>REISFELDRCON | VIETNAM OPERATIONS</h1>
+            <p class="subtitle">
+              Hell Let Loose Vietnam | Server Administration & Seeding Control
+            </p>
+          </div>
+          <div class="header-center">
+            <label class="language-picker" for="languageSelect">
+              <span>Sprache</span>
+              <select id="languageSelect" aria-label="Deutsch / English" translate="no">
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <div class="header-menu">
+              <a
+                href="/assets/docs/installation.html"
+                target="_blank"
+                class="rcon-spec-button"
+                title="ReisfeldRCON Documentation"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  ></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                Specification
+              </a>
+            </div>
+            <div class="header-menu">
+              <button
+                id="themeToggle"
+                class="theme-toggle"
+                onclick="toggleTheme()"
+                title="Toggle theme"
+              >
+                <svg
+                  id="sunIcon"
+                  class="hidden"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+                <svg
+                  id="moonIcon"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="header-right">
+            <img
+              src="/assets/images/Powered_by_Qonzer.png"
+              alt="Powered by Qonzer"
+              class="qonzer-logo"
+              style="height:50px;width:auto;display:block;"
+            />
+            <a
+              id="githubLink"
+              href="https://github.com/Sledro/hllrcon"
+              target="_blank"
+              class="github-link"
+              title="View on GitHub"
+            >
+              <svg
+                height="24"
+                width="24"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+              >
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connection Bar (Visible when disconnected) -->
+      <div class="card connection-bar" id="connectionBar">
+        <!-- Connection Form -->
+        <form id="connectForm">
+          <div class="connect-form">
+            <div class="form-group">
+              <input type="text" id="host" placeholder="RCON Host" />
+            </div>
+            <div class="form-group">
+              <input type="number" id="port" placeholder="RCON Port" />
+            </div>
+            <div class="form-group">
+              <input
+                type="password"
+                id="password"
+                placeholder="RCON Password"
+              />
+            </div>
+            <div class="form-group">
+              <button type="submit" class="connect-button">Connect</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Menu Bar (Visible when connected) -->
+      <div class="card menu-bar" id="menuBar" style="display: none">
+        <div class="menu-bar-content">
+          <!-- Left side: Menu buttons -->
+          <div class="menu-left">
+            <button
+              class="menu-button active"
+              id="commandsMenuBtn"
+              onclick="showDefaultView()"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path
+                  d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"
+                />
+              </svg>
+              Commands
+            </button>
+            <button
+              class="menu-button"
+              id="liveViewMenuBtn"
+              onclick="showPlayersPage()"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+                />
+              </svg>
+              Live View
+            </button>
+<button class="menu-button" id="seedingMenuBtn" onclick="showMonitorsPage()">
+    Monitors
+</button>
+          </div>
+
+          <!-- Right side: Connection status -->
+          <div class="menu-right">
+            <div id="menuConnectionStatus"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Interface (Always visible) -->
+      <div id="interfaceCard">
+        <div class="grid">
+          <!-- Left: Commands -->
+          <div class="card">
+            <div class="commands-header">
+              <h2>Commands</h2>
+              <div class="header-actions">
+                <button
+                  id="devModeToggle"
+                  class="dev-mode-button"
+                  onclick="toggleDeveloperMode()"
+                  title="Toggle developer mode"
+                >
+                  Developer Mode
+                </button>
+              </div>
+            </div>
+            <div
+              class="dev-mode-notice"
+              id="devModeNotice"
+              style="display: none"
+            >
+              Developer mode is a 1:1 mapping of the RCON commands. Standard
+              mode is a more user-friendly interface for server admins. Report
+              and issues or bugs in on GitHub.
+            </div>
+            <div class="commands-list" id="commandsList"></div>
+          </div>
+
+          <!-- Right: Response -->
+          <div class="card">
+            <div class="response-header">
+              <h2>Response</h2>
+              <div class="header-actions">
+                <span
+                  class="privacy-badge"
+                  title="No logs, credentials, or commands are stored by this tool for your privacy"
+                >
+                  🔒 Privacy First
+                </span>
+                <button
+                  class="copy-button small"
+                  onclick="copyResponse()"
+                  id="copyBtn"
+                >
+                  📋 Copy Response
+                </button>
+              </div>
+            </div>
+            <div id="response" class="response">No command executed yet</div>
+            <div class="version-footer">
+    <div class="footer-left">
+        <div>
+            <strong>ReisfeldRCON Suite</strong> · Technik: BAMPF
+        </div>
+        <div>Based on Slappy's HLL RCON. Evolved for Vietnam.</div>
+        <div>Because community tools shouldn't come with a subscription.</div>
+    </div>
+    <div class="footer-right">
+        Original by
+        <a href="https://discord.com/users/392644735355060225"
+           target="_blank" rel="noopener noreferrer"
+           class="footer-link">SLAPPY</a>
+        <span class="footer-separator">•</span>
+        <a href="https://hllrcon.com"
+           target="_blank" rel="noopener noreferrer"
+           class="footer-link">hllrcon.com</a>
+        <span class="footer-separator">•</span>
+        <a href="https://github.com/Sledro/hllrcon"
+           target="_blank" rel="noopener noreferrer"
+           class="footer-link">GitHub</a>
+    </div>
+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/js/app.js?v=0.10.0"></script>
+  </body>
+</html>
+
+

@@ -1,0 +1,228 @@
+.language-picker { display:flex; align-items:center; gap:8px; margin:0; }
+.language-picker select { width:auto; min-width:100px; }
+.header-center { flex-wrap:wrap; }
+
+/* Monitor selection and its status cards precede the monitor content. They must
+   not consume the height of a clipped, viewport-sized desktop flex shell. */
+body:has(#monitorSelector) { height:auto; }
+.container:has(#monitorSelector) { height:auto; }
+#interfaceCard:has(#monitorSelector),
+#interfaceCard:has(#monitorSelector) > .seeding-page {
+  flex:none;
+  height:auto;
+  max-height:none;
+  overflow:visible;
+}
+
+/* On smaller screens, the document owns vertical scrolling. A viewport-sized
+   flex shell plus clipped panels leaves almost no usable space on phones. */
+@media (max-width: 1024px) {
+  html {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  body {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    min-width: 0;
+    overflow: visible;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+
+  .container,
+  #interfaceCard,
+  .grid,
+  .grid > .card,
+  .players-width,
+  .players-width .players-card,
+  .players-content,
+  .seeding-page {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    min-width: 0;
+    flex: none;
+    overflow: visible;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .header-wrapper {
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .commands-list {
+    flex: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .commands-header,
+  .response-header {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .response {
+    flex: none;
+    min-height: 180px;
+    overflow-wrap: anywhere;
+  }
+
+  .response pre,
+  .response code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .reisfeld-team-grid {
+    flex: none;
+    min-height: 0;
+    align-items: start;
+  }
+
+  .reisfeld-team-scroll {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+
+  /* Wide data tables keep their own horizontal swipe area. */
+  .operations-table-wrap,
+  .seeding-table-wrap,
+  .players-table-container {
+    min-width: 0;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .footer-left,
+  .footer-right {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-wrapper {
+    padding: 16px 12px !important;
+  }
+
+  .header-left,
+  .header-center,
+  .header-right {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .header-right {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .header-wrapper h1 {
+    font-size: 20px;
+    letter-spacing: .6px;
+    overflow-wrap: anywhere;
+  }
+
+  .qonzer-logo {
+    height: 36px !important;
+    max-width: 65%;
+    object-fit: contain;
+  }
+
+  .header-menu {
+    height: auto;
+  }
+
+  button,
+  .menu-button,
+  .header-menu a,
+  .github-link {
+    min-height: 44px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    /* Avoid automatic zoom when iOS focuses an input. */
+    font-size: 16px;
+    min-height: 44px;
+    min-width: 0;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .menu-left {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .menu-button {
+    justify-content: center;
+    white-space: normal;
+    padding: 8px;
+  }
+
+  .menu-right,
+  #menuConnectionStatus {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .commands-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .command-title-wrapper {
+    flex-wrap: wrap;
+  }
+
+  .command-title {
+    flex-shrink: 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .reisfeld-team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reisfeld-player-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+
+  .reisfeld-row-more {
+    width: 44px;
+  }
+
+  .reisfeld-roster-bar {
+    flex-wrap: wrap;
+  }
+}
