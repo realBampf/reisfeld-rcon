@@ -14,6 +14,7 @@ FROM alpine:3.22 AS runtime
 RUN apk add --no-cache ca-certificates tzdata tini && \
     addgroup -g 10001 -S reisfeld && adduser -u 10001 -S -G reisfeld reisfeld
 WORKDIR /app
+COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY --from=builder /out /app/bin
 COPY frontend /app/frontend
 COPY deploy/defaults /app/defaults

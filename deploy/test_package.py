@@ -16,7 +16,7 @@ class PackageTests(unittest.TestCase):
             self.assertFalse(package.public_file(Path(path)), path)
 
     def test_source_defaults_and_installation_files_are_exported(self):
-        for path in (".gitignore", "Dockerfile", "go.mod", "LICENSE", "install.sh", "deploy/install.py",
+        for path in (".gitignore", "Dockerfile", "go.mod", "LICENSE", "THIRD_PARTY_NOTICES.md", "install.sh", "deploy/install.py",
                      "deploy/defaults/chat/chat-config.json", "frontend/js/core/i18n.js",
                      "frontend/tests/i18n.test.mjs", ".github/workflows/ci.yml", "docs/INSTALL.en.md",
                      "frontend/assets/docs/installation.html"):

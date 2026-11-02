@@ -103,7 +103,13 @@ are bundled locally; rendering does not depend on a public CDN.
 
 ## License and attribution
 
+This is an independent community fork of
+[Sledro / Slappy's hllrcon](https://github.com/Sledro/hllrcon), adapted for Hell Let
+Loose Vietnam. It is not an official Team17 or game-developer product.
+
 MIT License; original HLL RCON project by Sledro / Slappy. Original copyright and
 license are retained. Development attribution is displayed in the application footer.
+Go and module dependency license texts are included in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md),
+in the installation package and inside the runtime image at `/app/THIRD_PARTY_NOTICES.md`.
 Highlight.js 11.9.0 is bundled under its BSD 3-Clause license in
 `frontend/assets/vendor/highlight/LICENSE.md`.

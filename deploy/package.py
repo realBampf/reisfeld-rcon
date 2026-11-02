@@ -14,7 +14,7 @@ VERSION = "0.10.0"
 IMAGE = "reisfeld-rcon:0.10.0-suite"
 SOURCE = Path(__file__).resolve().parent.parent
 ROOT_FILES = {"Dockerfile", "Dockerfile.suite", "go.mod", "go.sum", "LICENSE",
-              "README.md", "CHANGELOG.md", "package.json", ".gitignore", ".dockerignore", "install.sh"}
+              "README.md", "CHANGELOG.md", "THIRD_PARTY_NOTICES.md", "package.json", ".gitignore", ".dockerignore", "install.sh"}
 DIRECTORIES = {"api", "cmd", "config", "rcon", "internal", "seeding", "session", "maps", "frontend", "deploy", "docs", ".github"}
 SUFFIXES = {".go", ".json", ".js", ".mjs", ".css", ".html", ".svg", ".png", ".jpg", ".ico", ".py", ".yaml", ".yml", ".md", ".example"}
 
@@ -81,7 +81,7 @@ def build(output, skip_build=False):
         if process.wait() != 0:
             raise RuntimeError("docker save failed")
     (bundle / "image.sha256").write_text(digest(image) + "  reisfeld-suite-image.tar.gz\n", encoding="utf-8")
-    for relative in ("install.sh", "README.md", "LICENSE", "CHANGELOG.md", "deploy/install.py", "deploy/migrate.py",
+    for relative in ("install.sh", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "deploy/install.py", "deploy/migrate.py",
                      "deploy/Caddyfile.example", "docs/INSTALL.de.md", "docs/INSTALL.en.md"):
         destination = bundle / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
