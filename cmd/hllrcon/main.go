@@ -83,6 +83,8 @@ func main() {
 		MaxResponseSize: cfg.RCON.MaxResponseSize,
 	}
 	apiHandler := api.NewAPI(sessionMgr, Version, GitCommit, BuildDate, cfg.Session.SecureCookie, rconConfig)
+	stopVote4Map := startVote4Map(apiHandler)
+	defer stopVote4Map()
 
 	// Setup API routes
 	apiHandler.SetupRoutes(router)

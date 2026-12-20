@@ -1,7 +1,7 @@
 // Formatting utilities
 // Extracted from app.js and other formatting helpers
 
-import { AppState } from '../core/state.js?v=0.10.0';
+import { AppState } from '../core/state.js?v=0.11.3';
 
 export class FormattingUtils {
     // Format map name for user-friendly display
@@ -13,7 +13,8 @@ export class FormattingUtils {
             'wdevc_warfare_day': 'Hue Outskirts',
             'wdevd_warfare_day': 'Dak To Airfield',
             'wdeve_warfare_day': 'Cam Ranh Port',
-            'wdevf_warfare_day': 'Thanh Hòa Bridge'
+            'wdevf_warfare_day': 'Thanh Hòa Bridge',
+            'wdevg_warfare_day': 'Khe Sanh'
         };
 
         if (!AppState.developerMode && vietnamMaps[mapId]) {

@@ -1,8 +1,8 @@
 // Theme and developer mode management component
 // Extracted from app.js lines 6-98
 
-import { StorageService } from '../services/storage.js?v=0.10.0';
-import { AppState } from '../core/state.js?v=0.10.0';
+import { StorageService } from '../services/storage.js?v=0.11.3';
+import { AppState } from '../core/state.js?v=0.11.3';
 
 export class ThemeComponent {
     // Toggle between light and dark themes

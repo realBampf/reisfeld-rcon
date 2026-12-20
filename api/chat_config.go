@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/Sledro/hllrcon/internal/monitorconfig"
 	"github.com/gin-gonic/gin"
 )
 
@@ -28,13 +29,7 @@ var chatNamePattern = regexp.MustCompile(
 	`^[a-z][a-z0-9_-]{0,31}$`,
 )
 
-func chatConfigFile() string {
-	path := os.Getenv("CHAT_CONFIG_PATH")
-	if path == "" {
-		return "/data/chat/chat-config.json"
-	}
-	return path
-}
+func chatConfigFile() (string, error) { return monitorconfig.ChatPath() }
 
 func validateChatConfig(cfg ChatConfig) error {
 	if len(cfg.Commands) < 1 || len(cfg.Commands) > 50 {
@@ -74,14 +69,16 @@ func validateChatConfig(cfg ChatConfig) error {
 }
 
 func (a *API) GetChatConfig(c *gin.Context) {
-	if _, err := a.getClient(c); err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": "RCON-Anmeldung erforderlich",
-		})
+	if !a.requireMonitorServer(c) {
 		return
 	}
 
-	data, err := os.ReadFile(chatConfigFile())
+	path, err := chatConfigFile()
+	if err != nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Chat-Modulkonfiguration ungueltig"})
+		return
+	}
+	data, err := os.ReadFile(path)
 	if err != nil {
 		c.JSON(http.StatusServiceUnavailable, gin.H{
 			"error": "Chat-Konfiguration nicht lesbar",
@@ -109,10 +106,7 @@ func (a *API) GetChatConfig(c *gin.Context) {
 }
 
 func (a *API) PutChatConfig(c *gin.Context) {
-	if _, err := a.getClient(c); err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": "RCON-Anmeldung erforderlich",
-		})
+	if !a.requireMonitorServer(c) {
 		return
 	}
 
@@ -174,7 +168,11 @@ func (a *API) PutChatConfig(c *gin.Context) {
 		return
 	}
 
-	path := chatConfigFile()
+	path, pathErr := chatConfigFile()
+	if pathErr != nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Chat-Modulkonfiguration ungueltig"})
+		return
+	}
 	directory := filepath.Dir(path)
 
 	// Das Zielverzeichnis muss bereits vom Administrator

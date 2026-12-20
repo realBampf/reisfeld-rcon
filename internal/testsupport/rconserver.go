@@ -25,6 +25,18 @@ type GameServer struct {
 	VIPs        map[string]string
 	started     time.Time
 	Demo        bool
+	Messages    []map[string]any
+}
+
+func (s *GameServer) SetPlayers(players []map[string]any) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.Players = players
+}
+func (s *GameServer) SentMessages() []map[string]any {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]map[string]any(nil), s.Messages...)
 }
 
 func NewGameServer(listener net.Listener) *GameServer {
@@ -123,6 +135,9 @@ func (s *GameServer) response(request rcon.Request) any {
 		}
 	}
 	switch request.Name {
+	case "MessagePlayer":
+		s.Messages = append(s.Messages, values)
+		return "SUCCESS"
 	case "GetServerInformation":
 		switch values["Name"] {
 		case "players":

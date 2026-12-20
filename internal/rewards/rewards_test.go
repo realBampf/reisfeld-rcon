@@ -115,6 +115,29 @@ func TestMapChangeAndPauseDoNotCarryAttendance(t *testing.T) {
 	}
 }
 
+func TestChangingPlayerLimitAcrossRestartCannotCompleteRewardPhase(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "limit-change.db")
+	store, err := Open(path, "server")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.Observe("map", 2, 3, true, []string{"A", "B"}, testNow); err != nil {
+		t.Fatal(err)
+	}
+	store.Close()
+	store, err = Open(path, "server")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if queued, err := store.Observe("map", 2, 2, true, []string{"A", "B"}, testNow.Add(time.Second)); err != nil || queued != 0 {
+		t.Fatalf("config change granted VIPs: %d %v", queued, err)
+	}
+	if jobs := jobsByPlayer(t, store); len(jobs) != 0 {
+		t.Fatal(jobs)
+	}
+}
+
 func TestConcurrentEnqueueIsIdempotent(t *testing.T) {
 	store := testStore(t)
 	var group sync.WaitGroup

@@ -1,12 +1,12 @@
-import { I18n } from '../core/i18n.js?v=0.10.0';
+import { I18n } from '../core/i18n.js?v=0.11.3';
 // Commands management component
 // Extracted from app.js lines 1535-1764, 1766-1780, 1867-1916, 2188-2208
 
-import { developerCommands, userFriendlyCommands } from '../core/config.js?v=0.10.0';
-import { AppState } from '../core/state.js?v=0.10.0';
-import { ApiService } from '../services/api.js?v=0.10.0';
-import { ResponseComponent } from './response.js?v=0.10.0';
-import { FormattingUtils } from '../utils/formatting.js?v=0.10.0';
+import { developerCommands, userFriendlyCommands } from '../core/config.js?v=0.11.3';
+import { AppState } from '../core/state.js?v=0.11.3';
+import { ApiService } from '../services/api.js?v=0.11.3';
+import { ResponseComponent } from './response.js?v=0.11.3';
+import { FormattingUtils } from '../utils/formatting.js?v=0.11.3';
 
 export class CommandsComponent {
     // Get active command set based on developer mode

@@ -1,9 +1,9 @@
-import { ChatConfigComponent } from './monitor-chat-config.js?v=0.10.0';
-import { SeedingComponent } from './seeding.js?v=0.10.0';
-import { MonitorDetailsComponent } from './monitor-details.js?v=0.10.0';
-import { MonitorSettingsComponent } from './monitor-settings.js?v=0.10.0';
-import { PlayersComponent } from './players.js?v=0.10.0';
-import { OperationsComponent } from './operations.js?v=0.10.0';
+import { ChatConfigComponent } from './monitor-chat-config.js?v=0.11.3';
+import { SeedingComponent } from './seeding.js?v=0.11.3';
+import { MonitorDetailsComponent } from './monitor-details.js?v=0.11.3';
+import { MonitorSettingsComponent } from './monitor-settings.js?v=0.11.3';
+import { PlayersComponent } from './players.js?v=0.11.3';
+import { OperationsComponent } from './operations.js?v=0.11.3';
 
 export class MonitorsComponent {
     static selected = 'seeding';

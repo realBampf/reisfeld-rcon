@@ -10,6 +10,11 @@ type MapProfile struct {
 
 var ApprovedMaps = map[string]MapProfile{
 	// X-axis maps
+	"wdevg_warfare_day": {
+		MapID:    "wdevg_warfare_day",
+		Zone:     Zone{Axis: "x", MinX: -20000, MaxX: 20000},
+		Verified: true,
+	},
 	"wdevd_warfare_day": {
 		MapID:    "wdevd_warfare_day",
 		Zone:     Zone{Axis: "x", MinX: -20000, MaxX: 20000},

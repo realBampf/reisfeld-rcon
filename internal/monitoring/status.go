@@ -17,14 +17,15 @@ const StaleAfter = 45 * time.Second
 var Names = []string{"web", "seeding", "welcome", "squadlead", "chat", "rewards"}
 
 type Status struct {
-	Name        string    `json:"name"`
-	State       string    `json:"state"`
-	UpdatedAt   time.Time `json:"updatedAt"`
-	LastSuccess time.Time `json:"lastSuccess"`
-	Command     string    `json:"command,omitempty"`
-	Error       string    `json:"error,omitempty"`
-	Server      string    `json:"server,omitempty"`
-	PID         int       `json:"pid,omitempty"`
+	Name        string          `json:"name"`
+	State       string          `json:"state"`
+	UpdatedAt   time.Time       `json:"updatedAt"`
+	LastSuccess time.Time       `json:"lastSuccess"`
+	Command     string          `json:"command,omitempty"`
+	Error       string          `json:"error,omitempty"`
+	Server      string          `json:"server,omitempty"`
+	PID         int             `json:"pid,omitempty"`
+	Features    map[string]bool `json:"features,omitempty"`
 }
 
 func ServerID(host, port string) string {
@@ -98,6 +99,15 @@ type Reporter struct {
 
 func NewReporter(name string) *Reporter {
 	return &Reporter{dir: os.Getenv("MONITOR_STATUS_DIR"), status: Status{Name: name, PID: os.Getpid(), Server: ServerID(os.Getenv("RCON_HOST"), os.Getenv("RCON_PORT"))}}
+}
+
+func (r *Reporter) SetFeatures(features map[string]bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.status.Features = make(map[string]bool, len(features))
+	for key, value := range features {
+		r.status.Features[key] = value
+	}
 }
 
 func (r *Reporter) Set(state, command string, err error) {

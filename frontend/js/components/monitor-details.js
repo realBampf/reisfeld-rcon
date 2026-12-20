@@ -21,11 +21,11 @@ export class MonitorDetailsComponent {
             subtitle: 'Automatische Überwachung führungsloser Squads',
             stats: [
                 ['Erste Warnung', 'Sofort', 'Bei erkanntem führungslosem Squad'],
-                ['Erinnerungen', '5–9 Min.', 'Anschließend minütlich'],
-                ['Strafgrenze', '10 Min.', 'Individuelle Mitgliedschaft'],
+                ['Erinnerungen', '–', 'Konfiguration wird geladen'],
+                ['Strafgrenze', '–', 'Konfiguration wird geladen'],
                 ['Prüfintervall', '5s', 'RCON-Spielerliste']
             ],
-            description: 'Überwacht Squads auf eine besetzte Officer-Position (Role 9). Warnungen gehen gezielt an die Mitglieder des betroffenen Squads.',
+            description: 'Überwacht Squads auf eine besetzte Führungsrolle (Rollen 4, 9, 12, 14 und 17). Warnungen gehen gezielt an die Mitglieder des betroffenen Squads.',
             rules: [
                 'Squads werden anhand von Team und Platoon identifiziert.',
                 'Commander (Role 20) werden nicht als Squadmitglieder berücksichtigt.',
@@ -39,12 +39,12 @@ export class MonitorDetailsComponent {
             stats: [
                 ['Erste Erinnerung', '1 Min.', 'Nach Officer-Erkennung'],
                 ['Wiederholung', '15 Min.', 'Solange Officer aktiv'],
-                ['Officer-Rolle', '9', 'Squadlead'],
+                ['Führungsrollen', '4 / 9 / 12 / 14 / 17', 'Vom Monitor erkannte Rollen'],
                 ['Bestätigung', 'Y', 'Admin-Nachricht']
             ],
             description: 'Erinnert ausschließlich aktive Squadleads an die verpflichtende Voice-Kommunikation.',
             rules: [
-                'Nur Spieler mit Role 9 erhalten die Nachricht.',
+                'Nur Spieler in einer erkannten Führungsrolle erhalten die Nachricht.',
                 'Bei einem Rollenwechsel wird der Erinnerungstimer zurückgesetzt.',
                 'Commander mit Role 20 sind ausgeschlossen.',
                 'Die Bestätigung belegt nur den Erhalt des Hinweises, keine tatsächliche Mikrofonaktivität.'

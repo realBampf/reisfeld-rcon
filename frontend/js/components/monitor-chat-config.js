@@ -1,4 +1,4 @@
-import { I18n } from '../core/i18n.js?v=0.10.0';
+import { I18n } from '../core/i18n.js?v=0.11.3';
 const API_URL = '/api/v2/chat/config';
 
 export class ChatConfigComponent {
@@ -238,6 +238,7 @@ export class ChatConfigComponent {
                             data-command="${safeName}"
                             data-chat-field="reply"
                             maxlength="1000">${this.escape(cfg.reply)}</textarea>
+                        <small>Aktuelle Seeding-Werte: {seedingRules}, {playerLimit}, {graceSeconds}</small>
                     </div>
                 `}
             </div>

@@ -4,16 +4,23 @@ import "time"
 
 const minimumLeaderlessMembership = 10 * time.Minute
 
-// SquadMembership merkt sich, seit wann ein Spieler
-// ununterbrochen zum fuehrungslosen Squad gehoert.
 type SquadMembership struct {
 	JoinedAt map[string]time.Time
 }
 
-func (m *SquadMembership) Eligible(
+func (m *SquadMembership) Eligible(playerID string, now time.Time) bool {
+	return m.EligibleAfter(playerID, now, minimumLeaderlessMembership)
+}
+
+func (m *SquadMembership) EligibleAfter(
 	playerID string,
 	now time.Time,
+	minimum time.Duration,
 ) bool {
+	if minimum <= 0 {
+		minimum = minimumLeaderlessMembership
+	}
+
 	if m.JoinedAt == nil {
 		m.JoinedAt = make(map[string]time.Time)
 	}
@@ -24,7 +31,7 @@ func (m *SquadMembership) Eligible(
 		return false
 	}
 
-	return now.Sub(since) >= minimumLeaderlessMembership
+	return now.Sub(since) >= minimum
 }
 
 func (m *SquadMembership) Sync(activeIDs map[string]bool) {

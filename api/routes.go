@@ -26,6 +26,8 @@ func (a *API) SetupRoutes(router *gin.Engine) {
 
 		// Seeding Monitor Live Status
 		api.GET("/seeding/status", a.GetSeedingStatus)
+		api.GET("/vote4map", a.GetVote4Map)
+		api.POST("/vote4map/actions", a.Vote4MapAction)
 		api.GET("/operations/status", a.GetOperations)
 		api.GET("/chat/config", a.GetChatConfig)
 		api.PUT("/chat/config", a.PutChatConfig)

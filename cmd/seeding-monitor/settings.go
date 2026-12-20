@@ -4,21 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/Sledro/hllrcon/internal/monitorconfig"
 	"os"
 	"strings"
 )
 
-type SeedingSettings struct {
-	Enabled          bool    `json:"enabled"`
-	PlayerLimit      int     `json:"playerLimit"`
-	GraceSeconds     int     `json:"graceSeconds"`
-	ZoneTolerance    float64 `json:"zoneTolerance"`
-	Mode             string  `json:"mode"`
-	SendWarnings     bool    `json:"sendWarnings"`
-	PunishEnabled    bool    `json:"punishEnabled"`
-	WarningMessageDE string  `json:"warningMessageDE"`
-	WarningMessageEN string  `json:"warningMessageEN"`
-}
+type SeedingSettings = monitorconfig.Config
 
 func loadSeedingSettings(path string) (SeedingSettings, error) {
 	var settings SeedingSettings

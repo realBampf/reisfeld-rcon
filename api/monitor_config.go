@@ -2,201 +2,128 @@ package api
 
 import (
 	"encoding/json"
-	"errors"
-	"fmt"
+	"github.com/Sledro/hllrcon/internal/monitorconfig"
+	"github.com/gin-gonic/gin"
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
-
-	"github.com/gin-gonic/gin"
+	"time"
 )
 
-type MonitorConfig struct {
-	Enabled         bool   `json:"enabled"`
-	PlayerLimit     int    `json:"playerLimit,omitempty"`
-	GraceSeconds    int    `json:"graceSeconds,omitempty"`
-	ZoneTolerance   int    `json:"zoneTolerance,omitempty"`
-	WelcomeDelay    int    `json:"welcomeDelay,omitempty"`
-	ReminderDelay   int    `json:"reminderDelay,omitempty"`
-	FirstReminder   int    `json:"firstReminder,omitempty"`
-	RepeatInterval  int    `json:"repeatInterval,omitempty"`
-	WarningInterval int    `json:"warningInterval,omitempty"`
-	PunishAfter     int    `json:"punishAfter,omitempty"`
-	PunishEnabled   bool   `json:"punishEnabled"`
-	Message         string `json:"message,omitempty"`
+type MonitorConfig = monitorconfig.Config
+
+func monitorConfigPath(name string) string { return monitorconfig.Path(name) }
+func validMonitorName(name string) bool    { return monitorconfig.ValidName(name) }
+func validateMonitorConfig(name string, c MonitorConfig) error {
+	return monitorconfig.Validate(name, c)
+}
+func monitorConfigResponse(name string, cfg MonitorConfig) gin.H {
+	applied, status := monitorconfig.Applied(name, cfg, time.Now())
+	return gin.H{"config": cfg, "version": monitorconfig.Version(cfg), "applied": applied, "runtime": status}
 }
 
-func monitorConfigPath(name string) string {
-	dir := os.Getenv("MONITOR_CONFIG_DIR")
-	if dir == "" {
-		dir = "/data/monitors"
-	}
-	return filepath.Join(dir, name+".json")
-}
-
-func validMonitorName(name string) bool {
-	switch name {
-	case "seeding", "welcome", "squadlead", "mic":
-		return true
-	}
-	return false
-}
-
-func validateMonitorConfig(name string, cfg MonitorConfig) error {
-	if name == "seeding" {
-		if cfg.PlayerLimit < 1 || cfg.PlayerLimit > 100 {
-			return errors.New("Spielerlimit muss zwischen 1 und 100 liegen")
-		}
-		if cfg.GraceSeconds < 5 || cfg.GraceSeconds > 120 {
-			return errors.New("Warn-Countdown muss zwischen 5 und 120 Sekunden liegen")
-		}
-		if cfg.ZoneTolerance < 0 || cfg.ZoneTolerance > 5000 {
-			return errors.New("Grenztoleranz ungueltig")
-		}
-	}
-
-	if name == "squadlead" {
-		if cfg.FirstReminder < 1 || cfg.FirstReminder > 30 {
-			return errors.New("Erste Warnung ungueltig")
-		}
-		if cfg.WarningInterval < 1 || cfg.WarningInterval > 15 {
-			return errors.New("Warnintervall ungueltig")
-		}
-		if cfg.PunishAfter <= cfg.FirstReminder || cfg.PunishAfter > 60 {
-			return errors.New("Strafzeitpunkt muss nach der ersten Warnung liegen")
-		}
-	}
-
-	if name == "mic" {
-		if cfg.FirstReminder < 1 || cfg.FirstReminder > 30 {
-			return errors.New("Erste Erinnerung ungueltig")
-		}
-		if cfg.RepeatInterval < 1 || cfg.RepeatInterval > 120 {
-			return errors.New("Wiederholungsintervall ungueltig")
-		}
-	}
-
-	if name == "welcome" {
-		if cfg.WelcomeDelay < 0 || cfg.WelcomeDelay > 120 ||
-			cfg.ReminderDelay < 0 || cfg.ReminderDelay > 300 {
-			return errors.New("Welcome-Verzoegerung ungueltig")
-		}
-	}
-
-	if len(cfg.Message) > 4000 {
-		return errors.New("Nachricht ist zu lang")
-	}
-
-	if strings.ContainsRune(cfg.Message, '\x00') {
-		return errors.New("Nachricht enthaelt ungueltige Zeichen")
-	}
-
-	return nil
-}
-
-func (a *API) GetMonitorConfig(c *gin.Context) {
-	if _, err := a.getClient(c); err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "RCON-Anmeldung erforderlich"})
-		return
-	}
-
-	name := c.Param("name")
-	if !validMonitorName(name) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannter Monitor"})
-		return
-	}
-
-	data, err := os.ReadFile(monitorConfigPath(name))
+func (a *API) requireMonitorServer(c *gin.Context) bool {
+	managed, err := a.managedServer(c)
 	if err != nil {
-		if os.IsNotExist(err) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "Noch keine Konfiguration gespeichert"})
-			return
-		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Konfiguration nicht lesbar"})
-		return
-	}
-
-	var cfg MonitorConfig
-	if err := json.Unmarshal(data, &cfg); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Konfiguration ungueltig"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"config":  cfg,
-		"applied": false,
-	})
-}
-
-func (a *API) PutMonitorConfig(c *gin.Context) {
-	if _, err := a.getClient(c); err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "RCON-Anmeldung erforderlich"})
+		return false
+	}
+	if !managed {
+		c.JSON(http.StatusConflict, gin.H{"error": "Monitorsteuerung gehoert zum fest konfigurierten Server"})
+		return false
+	}
+	return true
+}
+func (a *API) GetMonitorConfig(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	if !a.requireMonitorServer(c) {
 		return
 	}
-
 	name := c.Param("name")
 	if !validMonitorName(name) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannter Monitor"})
 		return
 	}
-
-	var cfg MonitorConfig
-	if err := c.ShouldBindJSON(&cfg); err != nil {
+	cfg, err := monitorconfig.Load(name)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, monitorConfigResponse(name, cfg))
+}
+func (a *API) PutMonitorConfig(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	if !a.requireMonitorServer(c) {
+		return
+	}
+	name := c.Param("name")
+	if !validMonitorName(name) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannter Monitor"})
+		return
+	}
+	cfg, err := monitorconfig.Load(name)
+	if err != nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "Bestehende Konfiguration ungueltig: " + err.Error()})
+		return
+	}
+	var fields map[string]json.RawMessage
+	if err = c.ShouldBindJSON(&fields); err != nil || fields == nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungueltige JSON-Daten"})
 		return
 	}
-
-	if err := validateMonitorConfig(name, cfg); err != nil {
+	data, _ := json.Marshal(fields)
+	for key, value := range fields {
+		if string(value) == "null" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Feld darf nicht null sein: " + key})
+			return
+		}
+	}
+	if err = json.Unmarshal(data, &cfg); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungueltige Feldtypen"})
+		return
+	}
+	if name == "seeding" {
+		if _, explicit := fields["mode"]; !explicit {
+			if _, present := fields["punishEnabled"]; present {
+				cfg.Mode = "warn_only"
+				if cfg.PunishEnabled {
+					cfg.Mode = "live"
+				}
+			}
+		}
+	}
+	if err = validateMonitorConfig(name, cfg); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-
 	path := monitorConfigPath(name)
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+	if err = os.MkdirAll(filepath.Dir(path), 0750); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Speicherverzeichnis nicht verfuegbar"})
 		return
 	}
-
-	data, err := json.MarshalIndent(cfg, "", "  ")
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Serialisierung fehlgeschlagen"})
-		return
-	}
-
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".monitor-*")
+	data, _ = json.MarshalIndent(cfg, "", "  ")
+	file, err := os.CreateTemp(filepath.Dir(path), ".monitor-*")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Temporaere Datei nicht moeglich"})
 		return
 	}
-
-	defer os.Remove(tmp.Name())
-
-	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Schreibfehler"})
+	defer os.Remove(file.Name())
+	if _, err = file.Write(data); err == nil {
+		err = file.Sync()
+	}
+	closeErr := file.Close()
+	if err == nil {
+		err = closeErr
+	}
+	if err == nil {
+		err = os.Rename(file.Name(), path)
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Speichern fehlgeschlagen: " + err.Error()})
 		return
 	}
-
-	if err := tmp.Chmod(0600); err != nil {
-		tmp.Close()
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Dateirechte fehlgeschlagen"})
-		return
-	}
-
-	if err := tmp.Close(); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Dateiabschluss fehlgeschlagen"})
-		return
-	}
-
-	if err := os.Rename(tmp.Name(), path); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Speichern fehlgeschlagen: %v", err)})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"saved":   true,
-		"applied": false,
-		"message": "Konfiguration gespeichert, noch nicht auf den Monitor angewendet",
-	})
+	result := monitorConfigResponse(name, cfg)
+	result["saved"] = true
+	result["message"] = "Gespeichert. Warte auf Rueckmeldung des laufenden Monitors."
+	c.JSON(http.StatusOK, result)
 }

@@ -1,10 +1,10 @@
-import { I18n } from '../core/i18n.js?v=0.10.0';
+import { I18n } from '../core/i18n.js?v=0.11.3';
 // Players management component
 // Displays and manages connected players
 
-import { ApiService } from '../services/api.js?v=0.10.0';
-import { ResponseComponent } from './response.js?v=0.10.0';
-import { FormattingUtils } from '../utils/formatting.js?v=0.10.0';
+import { ApiService } from '../services/api.js?v=0.11.3';
+import { ResponseComponent } from './response.js?v=0.11.3';
+import { FormattingUtils } from '../utils/formatting.js?v=0.11.3';
 
 export class PlayersComponent {
     static currentPlayers = [];
@@ -934,7 +934,8 @@ export class PlayersComponent {
             'wdevc_warfare_day': 'Hue Outskirts',
             'wdevd_warfare_day': 'Dak To Airfield',
             'wdeve_warfare_day': 'Cam Ranh Port',
-            'wdevf_warfare_day': 'Thanh Hòa Bridge'
+            'wdevf_warfare_day': 'Thanh Hòa Bridge',
+            'wdevg_warfare_day': 'Khe Sanh'
         };
 
         if (vietnamMaps[mapId]) {

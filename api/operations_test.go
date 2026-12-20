@@ -18,6 +18,25 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+func TestRewardModeUsesWorkerFeedbackInsteadOfWebEnvironment(t *testing.T) {
+	router, cookie, _ := testOperationsAPI(t)
+	t.Setenv("VIP_REWARD_ENABLE", "false")
+	reporter := monitoring.NewReporter("rewards")
+	reporter.SetFeatures(map[string]bool{"rewardEnabled": true, "expiryEnabled": false})
+	reporter.Set("ok", "test", nil)
+	request := httptest.NewRequest("GET", "/operations", nil)
+	request.AddCookie(&http.Cookie{Name: "hll_session", Value: cookie})
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	var result struct {
+		RewardEnabled *bool `json:"rewardEnabled"`
+		ExpiryEnabled *bool `json:"expiryEnabled"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil || result.RewardEnabled == nil || !*result.RewardEnabled || result.ExpiryEnabled == nil || *result.ExpiryEnabled {
+		t.Fatalf("worker mode lost: %s %v", response.Body.String(), err)
+	}
+}
+
 func testOperationsAPI(t *testing.T) (*gin.Engine, string, *rewards.Store) {
 	t.Helper()
 	gin.SetMode(gin.TestMode)

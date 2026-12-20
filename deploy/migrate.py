@@ -15,7 +15,7 @@ import sys
 import time
 import uuid
 
-IMAGE = "reisfeld-rcon:0.10.0-suite"
+IMAGE = "reisfeld-rcon:0.11.3-suite"
 ROOT = Path(os.environ.get("REISFELD_MIGRATION_ROOT", os.path.expanduser("~" + os.environ.get("SUDO_USER", "")) + "/reisfeld-suite"))
 CONTAINERS = {"web": "bampf-web", "seeding": "bampf-monitor", "chat": "bampf-chat",
               "squadlead": "bampf-squad", "welcome": "bampf-welcome"}

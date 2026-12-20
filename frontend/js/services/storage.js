@@ -1,7 +1,7 @@
 // LocalStorage management service
 // Handles all localStorage operations with proper error handling
 
-import { APP_CONFIG } from '../core/config.js?v=0.10.0';
+import { APP_CONFIG } from '../core/config.js?v=0.11.3';
 
 export class StorageService {
     // Theme management

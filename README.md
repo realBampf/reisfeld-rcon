@@ -1,5 +1,7 @@
 # ReisfeldRCON Suite
 
+[Reisfeld Community](https://reisfeld.bampfrcon.de/) · [Changelog](CHANGELOG.md)
+
 [Deutsch](#deutsch) · [English](#english)
 
 ## Deutsch
@@ -12,7 +14,7 @@ Abbruch neu gestartet.
 
 ### Installation
 
-Das vollständige Releasepaket `reisfeld-suite-0.10.0-linux-amd64.tar.gz` enthält
+Das vollständige Releasepaket `reisfeld-suite-0.11.3-linux-amd64.tar.gz` enthält
 bereits das Docker-Image. Entpacken und starten:
 
 ```bash
@@ -70,7 +72,7 @@ Requires Docker, Node 22+ for UI tests, and Python 3 for packaging.
 
 ```bash
 # Production suite; a default build never starts the demo server
-docker build --target runtime -f Dockerfile.suite -t reisfeld-rcon:0.10.0-suite .
+docker build --target runtime -f Dockerfile.suite -t reisfeld-rcon:0.11.3-suite .
 
 # Tests (Go 1.25+, Linux)
 go test -race -timeout 90s ./...
@@ -100,6 +102,26 @@ instead of blocking other players or blindly repeating a grant. Player identity
 uses stable IDs; names are display metadata. Persistent data is mounted at `/data`.
 The application container does not receive a Docker socket. Browser dependencies
 are bundled locally; rendering does not depend on a public CDN.
+
+## Vote4Map
+
+Vote4Map runs inside the existing web module and suite container. The new
+**Vote4Map** menu provides live ballots, rotation history, a weighted preview,
+configuration, manual actions and a server-independent simulation. In-game
+commands are `!vote N`, `!votes`, `!maps` and `!nextmap`.
+
+History and settings are stored separately from seeding and VIP data at
+`/data/vote4map/vote4map.sqlite` (override: `VOTE4MAP_DB`). Keep the existing
+`/data` volume across updates. The worker uses the managed `RCON_HOST`,
+`RCON_PORT` and `RCON_PASSWORD`, independently of browser sessions.
+
+Sequence writes default to **blocked**. After explicit approval and a controlled
+live verification, `VOTE4MAP_ALLOW_SEQUENCE_WRITES=true` permits changing only
+the upcoming sequence. Vote4Map never sends an immediate `ChangeMap` command.
+Missing or ambiguous match/sequence data prevents an unverified success message.
+
+See [Vote4Map development report and operating notes](docs/VOTE4MAP.md) for
+the algorithm, defaults, tests, simulation results and required live checks.
 
 ## License and attribution
 

@@ -1,0 +1,30 @@
+/* Vote4Map uses document scrolling, like the existing monitor pages. Scope the
+   shell override to this page so Commands and Live View keep their layouts. */
+html:has(#vote4mapPage) { height:auto; overflow-x:hidden; overflow-y:auto; }
+body:has(#vote4mapPage) { height:auto; min-height:100vh; min-width:0; overflow:visible; }
+.container:has(#vote4mapPage), #interfaceCard:has(#vote4mapPage) { flex:none; height:auto; max-height:none; min-height:0; overflow:visible; }
+.vote4map { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; flex:none; width:100%; min-width:0; gap:10px; overflow-wrap:anywhere; }
+.vote4map > .card { padding:14px 16px; margin:0; min-width:0; }
+.v4m-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px; margin:10px 0; }
+.vote4map label { display:block; min-width:0; line-height:1.6; overflow-wrap:anywhere; }
+.vote4map input:not([type=checkbox]), .vote4map select, .vote4map textarea { width:100%; padding:10px; color:var(--text-primary); background:var(--input-bg); border:1px solid var(--border-color); border-radius:6px; }
+.vote4map textarea { font-family:monospace; }
+.vote4map input[type=checkbox] { width:auto; }
+.vote4map button { margin:8px 8px 8px 0; padding:10px 16px; max-width:100%; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+.vote4map fieldset { margin:12px 0; padding:12px; min-width:0; border:1px solid var(--border-color); }
+/* No height limit: these wrappers own horizontal table scrolling only. */
+.v4m-scroll { overflow-x:auto; height:auto; max-height:none; min-width:0; max-width:100%; }
+.vote4map table { width:100%; border-collapse:collapse; text-align:left; font-size:.9rem; }
+#v4mRotation table { min-width:1100px; }
+.vote4map th, .vote4map td { padding:12px; border-bottom:1px solid var(--border-color); vertical-align:top; }
+.vote4map small { display:block; color:var(--text-muted); margin-top:5px; }
+.vote4map progress { display:block; width:100%; height:18px; accent-color:var(--accent-color,#55a85b); }
+.v4m-option { margin:10px 0; }
+.vote4map pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:none; overflow:visible; }
+.v4m-error { color:var(--danger-color,#da6666); }
+.v4m-danger { border:1px solid #da6666; }
+@media (max-width:360px) {
+  .container:has(#vote4mapPage) .language-picker { flex-wrap:wrap; min-width:0; max-width:100%; }
+  .container:has(#vote4mapPage) .language-picker select { min-width:0; max-width:100%; }
+  .container:has(#vote4mapPage) .menu-button { min-width:0; overflow-wrap:anywhere; }
+}

@@ -1,8 +1,8 @@
 // API service - handles all server communication
 // Extracted from app.js lines 1782-1865, 1918-1926, 1928-1981, 2106-2186
 
-import { AppState } from '../core/state.js?v=0.10.0';
-import { APP_CONFIG } from '../core/config.js?v=0.10.0';
+import { AppState } from '../core/state.js?v=0.11.3';
+import { APP_CONFIG } from '../core/config.js?v=0.11.3';
 
 export class ApiService {
     // Execute a command with optional body data

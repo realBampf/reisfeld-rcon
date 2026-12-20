@@ -1,4 +1,4 @@
-import { I18n } from '../core/i18n.js?v=0.10.0';
+import { I18n } from '../core/i18n.js?v=0.11.3';
 
 export const STATE_LABELS = {
     ok: 'Aktiv', starting: 'Startet', reconnecting: 'Verbindet neu',
@@ -128,8 +128,10 @@ export class OperationsComponent {
             document.getElementById('rewardJobs').innerHTML = '<tr><td colspan="5">Keine bestätigten Daten verfügbar.</td></tr>';
             return;
         }
-        mode.textContent = data.rewardEnabled
-            ? `Live-Vergabe aktiv. Automatische Entfernung: ${data.expiryEnabled ? 'aktiv' : 'deaktiviert'}.`
+        mode.textContent = typeof data.rewardEnabled !== 'boolean'
+            ? 'Noch keine aktuelle Rückmeldung des VIP-Workers zur Vergabefreigabe.'
+            : data.rewardEnabled
+            ? `VIP-Vergabe freigegeben. Automatische Entfernung: ${data.expiryEnabled ? 'freigegeben' : 'deaktiviert'}.`
             : 'Vergabe deaktiviert. Ansprüche werden gespeichert, es werden keine VIPs vergeben oder entfernt.';
         const states = ['pending', 'granted', 'review', 'expired', 'skipped', 'protected'];
         document.getElementById('rewardCounts').innerHTML = states.map(state =>

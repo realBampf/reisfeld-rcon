@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export a clean source tree and build a self-contained Linux/amd64 package."""
 import argparse
+from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
@@ -10,8 +11,8 @@ import subprocess
 import tarfile
 import zipfile
 
-VERSION = "0.10.0"
-IMAGE = "reisfeld-rcon:0.10.0-suite"
+VERSION = "0.11.3"
+IMAGE = "reisfeld-rcon:0.11.3-suite"
 SOURCE = Path(__file__).resolve().parent.parent
 ROOT_FILES = {"Dockerfile", "Dockerfile.suite", "go.mod", "go.sum", "LICENSE",
               "README.md", "CHANGELOG.md", "THIRD_PARTY_NOTICES.md", "package.json", ".gitignore", ".dockerignore", "install.sh"}
@@ -61,13 +62,14 @@ def digest(path):
     return value.hexdigest()
 
 
-def build(output, skip_build=False):
+def build(output, skip_build=False, commit="unknown", build_date=None):
+    build_date = build_date or datetime.now(timezone.utc).isoformat()
     output.mkdir(parents=True, exist_ok=True)
     source = output / f"reisfeld-suite-{VERSION}-source"
     included = export_source(source)
-    subprocess.run(["node", "--test", "frontend/tests/i18n.test.mjs"], cwd=source, check=True)
+    subprocess.run(["node", "--test", *map(str, sorted((source / "frontend/tests").glob("*.test.mjs")))], cwd=source, check=True)
     if not skip_build:
-        subprocess.run(["docker", "build", "--platform", "linux/amd64", "--target", "runtime", "-f", "Dockerfile.suite", "-t", IMAGE, "."], cwd=source, check=True)
+        subprocess.run(["docker", "build", "--platform", "linux/amd64", "--target", "runtime", "--build-arg", f"GIT_COMMIT={commit}", "--build-arg", f"BUILD_DATE={build_date}", "-f", "Dockerfile.suite", "-t", IMAGE, "."], cwd=source, check=True)
     bundle = output / f"reisfeld-suite-{VERSION}-linux-amd64"
     bundle.mkdir(exist_ok=False)
     image = bundle / "reisfeld-suite-image.tar.gz"
@@ -82,11 +84,11 @@ def build(output, skip_build=False):
             raise RuntimeError("docker save failed")
     (bundle / "image.sha256").write_text(digest(image) + "  reisfeld-suite-image.tar.gz\n", encoding="utf-8")
     for relative in ("install.sh", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "deploy/install.py", "deploy/migrate.py",
-                     "deploy/Caddyfile.example", "docs/INSTALL.de.md", "docs/INSTALL.en.md"):
+                     "deploy/Caddyfile.example", "docs/INSTALL.de.md", "docs/INSTALL.en.md", "docs/VOTE4MAP.md"):
         destination = bundle / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / relative, destination)
-    manifest = {"version": VERSION, "image": IMAGE, "platform": "linux/amd64",
+    manifest = {"version": VERSION, "image": IMAGE, "platform": "linux/amd64", "commit": commit, "buildDate": build_date,
                 "defaults": {"bind": "127.0.0.1", "gameWrites": "dry-run", "vipRewards": False, "vipExpiry": False},
                 "imageSha256": digest(image), "sourceFiles": included}
     (bundle / "release.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -110,5 +112,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=SOURCE.parent / "dist")
     parser.add_argument("--skip-build", action="store_true", help="Use an already built image (local packaging only)")
+    parser.add_argument("--commit", default="unknown", help="Source commit recorded in the image and release manifest")
+    parser.add_argument("--build-date", help="UTC build timestamp (defaults to current time)")
     arguments = parser.parse_args()
-    build(arguments.output.resolve(), arguments.skip_build)
+    build(arguments.output.resolve(), arguments.skip_build, arguments.commit, arguments.build_date)

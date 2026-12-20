@@ -83,7 +83,7 @@ func (m *ChatMonitor) handleConfiguredCommand(
 		return
 	}
 
-	if m.replyToPlayer(ctx, event.PlayerID, settings.Reply) {
+	if m.replyToPlayer(ctx, event.PlayerID, renderConfiguredReply(name, settings.Reply)) {
 		m.cooldowns[key] = now.Add(cooldown)
 	}
 }

@@ -1,10 +1,10 @@
 // Connection management component
 // Extracted from app.js lines 1983-2027
 
-import { AppState } from '../core/state.js?v=0.10.0';
-import { ApiService } from '../services/api.js?v=0.10.0';
-import { ResponseComponent } from './response.js?v=0.10.0';
-import { StorageService } from '../services/storage.js?v=0.10.0';
+import { AppState } from '../core/state.js?v=0.11.3';
+import { ApiService } from '../services/api.js?v=0.11.3';
+import { ResponseComponent } from './response.js?v=0.11.3';
+import { StorageService } from '../services/storage.js?v=0.11.3';
 
 export class ConnectionComponent {
     // Update UI based on connection state

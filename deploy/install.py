@@ -14,8 +14,8 @@ import tarfile
 import time
 import uuid
 
-VERSION = "0.10.0"
-IMAGE = "reisfeld-rcon:0.10.0-suite"
+VERSION = "0.11.3"
+IMAGE = "reisfeld-rcon:0.11.3-suite"
 MODULES = ("web", "seeding", "welcome", "squadlead", "chat", "rewards")
 ROOT = Path("/opt/reisfeld-suite")
 

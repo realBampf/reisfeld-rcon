@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Sledro/hllrcon/internal/monitorconfig"
 	"github.com/Sledro/hllrcon/internal/monitoring"
 	"github.com/Sledro/hllrcon/rcon"
 	"github.com/Sledro/hllrcon/seeding"
@@ -57,28 +58,7 @@ func main() {
 		PunishEnabled: os.Getenv("ENABLE_PUNISH") == "true",
 	}
 
-	if settingsPath := os.Getenv("SEEDING_CONFIG_PATH"); settingsPath != "" {
-		settings, err := loadSeedingSettings(settingsPath)
-		if err != nil {
-			log.Fatalf("[CONFIG] Konfiguration ungueltig: %v", err)
-		}
-
-		cfg.Settings = settings
-
-		cfg.SettingsLoaded = true
-		// Dynamische Grenzwerte aus der JSON-Konfiguration
-		playerLimit = settings.PlayerLimit
-		gracePeriod = time.Duration(settings.GraceSeconds) * time.Second
-		zoneTolerance = settings.ZoneTolerance
-
-		log.Printf(
-			"[CONFIG] Geladen | Modus: %s | Spielerlimit: %d | Countdown: %ds | Toleranz: %.0f",
-			settings.Mode,
-			settings.PlayerLimit,
-			settings.GraceSeconds,
-			settings.ZoneTolerance,
-		)
-	}
+	// Runtime settings are read on every poll after connecting.
 
 	if cfg.Host == "" || cfg.Password == "" {
 		log.Fatal("RCON_HOST und RCON_PASSWORD erforderlich")
@@ -340,7 +320,37 @@ func monitor(cfg Config) {
 	ticker := time.NewTicker(pollInterval)
 	defer ticker.Stop()
 
+	lastConfigError := ""
 	for {
+		previous := cfg.Settings
+		wasLoaded := cfg.SettingsLoaded
+		live, changed, configErr := loadLiveSeedingConfig(&cfg)
+		if configErr != nil {
+			if configErr.Error() != lastConfigError {
+				log.Printf("[SEEDING-CONFIG] Ladefehler: %v", configErr)
+			}
+			lastConfigError = configErr.Error()
+			cfg.Settings.Enabled = false
+			cfg.SettingsLoaded = true
+		} else {
+			lastConfigError = ""
+			if changed {
+				clear(warnings)
+				lastStatus = ""
+				// A changed threshold must not create artificial reward completions.
+				if wasLoaded && (previous.PlayerLimit != live.PlayerLimit || previous.Enabled != live.Enabled) {
+					transition.Reset()
+					rewardTracker.Reset()
+					rewardArmed = false
+					if durableRewards != nil {
+						if err := durableRewards.Pause(); err != nil {
+							log.Printf("[REWARDS] Konfigurationswechsel nicht gespeichert: %v", err)
+							return
+						}
+					}
+				}
+			}
+		}
 		if rewardStore != nil && rewardStore.EnableGrants {
 			if err := rewardStore.Expire(time.Now()); err != nil {
 				log.Printf("[REWARD][EXPIRE][SAFETY] %v", err)
@@ -353,6 +363,11 @@ func monitor(cfg Config) {
 			return
 		}
 
+		restrictions := ""
+		if cfg.DryRun || !cfg.PunishEnabled {
+			restrictions = "Bestrafung durch DRY_RUN oder ENABLE_PUNISH gesperrt"
+		}
+		monitorconfig.Acknowledge("seeding", live, configErr, restrictions)
 		if lastMapID != "" && lastMapID != session.MapID {
 			clear(warnings)
 			clear(firstSeen)
@@ -400,6 +415,15 @@ func monitor(cfg Config) {
 		}
 
 		zone, approved := seeding.GetApprovedZone(session)
+		if wasLoaded && changed && previous.PlayerLimit != live.PlayerLimit && approved && seedingAnnouncementsEnabled(cfg) {
+			message := "=== SEEDING-EINSTELLUNGEN AKTUALISIERT / SEEDING SETTINGS UPDATED ===\n" + monitorconfig.SeedingRules(live)
+			if session.PlayerCount >= live.PlayerLimit {
+				message = "[DE] Neues Seeding-Limit erreicht. Die gesamte Karte ist freigegeben. [EN] New seeding limit reached. Full-map combat is permitted."
+			}
+			if err := sendSeedingAnnouncement(client, message); err != nil {
+				log.Printf("[ANNOUNCE] Konfigurationsaenderung fehlgeschlagen: %v", err)
+			}
+		}
 
 		// Statusmeldung nur bei echten Seeding-Phasenwechseln.
 		rewardPlayers, rewardErr := getRewardPlayers(client)
@@ -730,7 +754,7 @@ func monitor(cfg Config) {
 				if cfg.SettingsLoaded {
 					mode := resolveEffectiveSeedingMode(cfg.Settings, verified, cfg.DryRun, cfg.PunishEnabled)
 					sendWarnings = mode.SendWarnings
-					message = "[DE] " + cfg.Settings.WarningMessageDE + " [EN] " + cfg.Settings.WarningMessageEN
+					message = configuredSeedingWarning(cfg.Settings, canPunish)
 				}
 
 				if sendWarnings {

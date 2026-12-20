@@ -41,7 +41,7 @@ func defaultChatSettings() ChatSettings {
 			},
 			"seed": {
 				Enabled:         true,
-				Reply:           "SEEDING\nBis 40 Spieler nur um den mittleren Punkt kaempfen.\nFeindliche Sektoren nicht betreten.",
+				Reply:           "SEEDING\n{seedingRules}",
 				CooldownSeconds: 30,
 			},
 			"admin": {

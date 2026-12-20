@@ -15,6 +15,14 @@ func (s *SquadPunishmentTracker) EligiblePlayers(
 	members []seeding.Player,
 	now time.Time,
 ) []seeding.Player {
+	return s.EligiblePlayersAfter(members, now, minimumLeaderlessMembership)
+}
+
+func (s *SquadPunishmentTracker) EligiblePlayersAfter(
+	members []seeding.Player,
+	now time.Time,
+	minimum time.Duration,
+) []seeding.Player {
 	if s.Punished == nil {
 		s.Punished = make(map[string]bool)
 	}
@@ -29,14 +37,13 @@ func (s *SquadPunishmentTracker) EligiblePlayers(
 
 		active[p.ID] = true
 
-		if s.Membership.Eligible(p.ID, now) && !s.Punished[p.ID] {
+		if s.Membership.EligibleAfter(p.ID, now, minimum) && !s.Punished[p.ID] {
 			eligible = append(eligible, p)
 		}
 	}
 
 	s.Membership.Sync(active)
 
-	// Spieler, die den Squad verlassen haben, freigeben.
 	for id := range s.Punished {
 		if !active[id] {
 			delete(s.Punished, id)

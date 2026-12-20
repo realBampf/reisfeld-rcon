@@ -1,4 +1,4 @@
-import { catalog } from './translations.js?v=0.10.0';
+import { catalog } from './translations.js?v=0.11.3';
 
 const normalize = value => String(value).replace(/\s+/g, ' ').trim();
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -484,6 +484,147 @@ Weil Community-Tools kein Abo brauchen sollten.	Because community tools shouldn'
 Original von	Original by
 Technik:	Development:
 Im Entwicklermodus werden die RCON-Befehle direkt abgebildet. Der Standardmodus bietet eine einfachere Bedienung für Serveradmins. Fehler bitte auf GitHub melden.	Developer mode is a 1:1 mapping of the RCON commands. Standard mode is a more user-friendly interface for server admins. Report and issues or bugs in on GitHub.
+Intelligente Kartenrotation	Intelligent Map Rotation
+Dashboard der intelligenten Rotation	Intelligent Rotation Dashboard
+Live-Monitor · {status}	Live monitor · {status}
+Ergebnis wird bestätigt	Confirming result
+Abstimmung aktiv	Voting active
+Noch nicht erfasst	Not yet recorded
+Kürzlich gespielt	Recently played
+Vom Administrator ausgeschlossen	Excluded by administrator
+Garantierter Abstimmungsplatz	Guaranteed ballot place
+Wartend	Waiting
+Abgeschlossen	Completed
+Abgebrochen	Cancelled
+Mindestspieleranzahl noch nicht erreicht	Minimum player count not reached
+Vote4Map deaktiviert	Vote4Map disabled
+Aktuelle RCON-Sitzung erforderlich	Fresh RCON session required
+Seeding-Status nicht verfügbar	Seeding status unavailable
+Seeding-Status veraltet oder gehört zu einer anderen Karte	Seeding status stale or belongs to another map
+Seedingphase unbekannt	Seeding phase unknown
+Seedingphase aktiv	Seeding phase active
+Keine verfügbaren Karten	no eligible maps
+Nicht genügend verbleibende Rundenzeit	insufficient remaining match time
+Restzeit nicht verfügbar	remainingMatchTime unavailable
+Automatische Abstimmung wartet auf bestätigte Matchdaten (manueller Start möglich)	automatic voting waits for verified match data (manual start available)
+Runde vor Bestätigung des Gewinners beendet	Round ended before winner confirmation
+Rundenkontinuität nach Beobachtungslücke unbekannt	Match continuity unknown after observation gap
+Karte gewechselt oder Matchtimer zurückgesetzt	Map changed or match timer reset
+Modul vom Administrator deaktiviert	Module disabled by administrator
+Administrativer Abbruch	Administrator request
+Es läuft bereits eine Abstimmung oder Ergebnisbestätigung	a ballot is already active or awaiting confirmation
+Zu viele Kandidaten	too many candidates
+Kandidat unbekannt, doppelt oder ausgeschlossen: {map}	candidate is unknown, duplicate or excluded: {map}
+Keine abbrechbare Abstimmung	no cancellable ballot
+Keine aktive Abstimmung	no active ballot
+Aktuelle geeignete Matchdaten erforderlich	fresh eligible match required
+Ausdrückliche Reset-Bestätigung erforderlich	explicit reset confirmation required
+Vor dem Zurücksetzen die Abstimmung abbrechen	cancel ballot before resetting history
+Maximal 100 simulierte Stimmen	at most 100 simulated votes
+Ungültige simulierte Option {option}	invalid simulated option {option}
+Unbekannte administrative Aktion	unknown administrative action
+Die aktuelle Karte ist immer ausgeschlossen	Current map is always excluded
+Vom Administrator ausgeschlossen	Excluded by administrator
+Ausgeschlossen: kürzlich gespielte Karte {index}/{count}	Excluded: recent map {index}/{count}
+Ausschluss kürzlich gespielter Karten wegen zu kleinem Pool gelockert	Recent exclusion relaxed: insufficient pool
+Austragung noch nicht erfasst	Never observed playing
+Höchste Abwesenheitspriorität	highest absence tier
+{count} beobachtete Runden abwesend	{count} observed rounds absent
+Zeitbonus {bonus}	time {bonus}
+Bonus für erfolglose Nominierungen {bonus}	unsuccessful nominations {bonus}
+Garantierter Platz für die Karte mit der höchsten Abwesenheitspriorität	guaranteed oldest-priority ballot place
+Sequence-Schreibzugriff erfordert VOTE4MAP_ALLOW_SEQUENCE_WRITES=true nach ausdrücklicher Freigabe	sequence writes require VOTE4MAP_ALLOW_SEQUENCE_WRITES=true after explicit approval
+Runde gewechselt oder zu kurz vor Rundenende	match changed or too close to round end
+Runde während der Sequence-Prüfung gewechselt	round changed during sequence verification
+Bestätigte nächste Karte weicht vom Gewinner ab	next-map readback differs from winner
+Sequence und Sitzung widersprechen sich	sequence/session disagree
+Aktueller Sequence-Index nicht gefunden	current sequence index not found
+Ungültige Sequence-Positionen	invalid sequence positions
+Sequence ohne eindeutige currentIndex/mAPS-Daten	sequence lacks unambiguous currentIndex/mAPS
+Ungültige Sitzung	invalid session
+Ungültige Restzeit	invalid remainingMatchTime
+Keine Verbindung	not connected
+Chatprotokoll nicht verfügbar: {error}	Chat log unavailable: {error}
+Vote4Map-Persistenz fehlgeschlagen	Vote4Map persistence failed
+Neustart erforderlich: {error}	restart required: {error}
+Karte erfasst	Map observed
+Abstimmung gestartet	Vote started
+Abstimmung abgebrochen	Vote cancelled
+Abstimmungsergebnis	Vote result
+Abstimmungserinnerung	Vote reminder
+Stimme registriert	Vote registered
+Versuch zur Sequence-Anpassung	Sequence update attempt
+Sequence-Anpassung fehlgeschlagen	Sequence update failed
+Nächste Karte bestätigt	Next map confirmed
+Einstellungen geändert	Settings changed
+Historie zurückgesetzt	History reset
+Lade Serverdaten …	Loading server data …
+Serverdaten geladen.	Server data loaded.
+Vorschau der nächsten Abstimmung	Next ballot preview
+Der älteste Kandidat ist garantiert. Die weiteren Plätze sind eine reproduzierbare Vorschau; die tatsächliche Wahl wird gewichtet ausgelost.	The oldest candidate is guaranteed. Other places are a reproducible preview; actual candidates are drawn by weighted selection.
+Historie und administrative Eingriffe	History and administrative actions
+Nächste bestätigte Karte	Confirmed next map
+Bis Wahlbeginn	Until voting starts
+Bis Wahlende	Until voting ends
+Stimmen / Spieler	Votes / players
+Wahlbeteiligung	Voter turnout
+Führend: {map} · Aktualisiert: {time}	Leading: {map} · Updated: {time}
+Keine eindeutige Führung	No unique leader
+Nicht bestätigt	Not confirmed
+Mapsequence-Schreibzugriff freigegeben.	Mapsequence writes permitted.
+Mapsequence-Schreibzugriff gesperrt. Freigabe über VOTE4MAP_ALLOW_SEQUENCE_WRITES nach ausdrücklicher Genehmigung.	Mapsequence writes blocked. Enable VOTE4MAP_ALLOW_SEQUENCE_WRITES only after explicit approval.
+Gestartet	Started
+Karte	Map
+Zuletzt gespielt	Last played
+Runden abwesend	Rounds absent
+Gespielt	Played
+Wahlsiege	Ballots won
+Nominierungen	Nominations
+Letzte Nominierung	Last nominated
+Ø Stimmenanteil	Average vote share
+Priorität	Priority
+Status / Begründung	Status / reason
+Keine verfügbaren Karten	No available maps
+Modul aktivieren	Enable module
+Stimmenänderung erlauben	Allow vote changes
+Während Seeding erlauben	Allow during seeding
+Garantierten Abstimmungsplatz aktivieren	Enable guaranteed ballot place
+Mindestspieleranzahl	Minimum players
+Beginn vor Rundenende (Sekunden)	Start before round end (seconds)
+Abstimmungsdauer (Sekunden)	Vote duration (seconds)
+Angebotene Karten	Offered maps
+Mindestanzahl Stimmen	Minimum votes
+Zuletzt gespielte Karten ausschließen	Exclude recently played maps
+Erinnerungsintervall (Sekunden, 0 = aus)	Reminder interval (seconds, 0 = off)
+Gewichtung Runden	Round weight
+Gewichtung Zeit (begrenzt)	Time weight (bounded)
+Gewichtung erfolglose Nominierungen (begrenzt)	Unsuccessful nomination weight (bounded)
+Nachrichtensprache	Message language
+Kartenpool	Map pool
+Warfare automatisch aus den vorhandenen Definitionen und RCON-Daten übernehmen	Automatically include Warfare maps from existing definitions and RCON data
+Nachrichtenvorlagen (Deutsch und Englisch)	Message templates (German and English)
+Platzhalter: {options}, {count}, {minutes}, {map}, {votes}, {reason}. Vorhandene Schlüssel beibehalten.	Placeholders: {options}, {count}, {minutes}, {map}, {votes}, {reason}. Keep the existing keys.
+Vorlagen als JSON	Templates as JSON
+Runden haben Vorrang. Zeit und erfolglose Nominierungen liefern begrenzte Zuschläge. Wahlsiege und Popularität erhöhen die Priorität nicht.	Rounds take precedence. Time and unsuccessful nominations add bounded bonuses. Ballot wins and popularity do not increase priority.
+Einstellungen speichern	Save settings
+Manuelle Kandidaten (optional, Mehrfachauswahl)	Manual candidates (optional, multiple selection)
+Abstimmung starten	Start vote
+Abbrechen	Cancel
+Vorzeitig auswerten	Finish and evaluate now
+Simulierte Stimmen (Optionsnummern, z. B. 1,2,2)	Simulated votes (option numbers, e.g. 1,2,2)
+Ohne Gameserver-Auswirkung simulieren	Simulate without affecting the game server
+Karte temporär ausschließen	Temporarily exclude map
+Dauer (Stunden, 0 = Freigeben)	Duration (hours, 0 = release)
+Ausschluss speichern	Save exclusion
+Kartenhistorie zurücksetzen …	Reset map history …
+Historie wirklich zurücksetzen? Zur Bestätigung RESET VOTE4MAP HISTORY eingeben.	Really reset history? Enter RESET VOTE4MAP HISTORY to confirm.
+Ungültige Ausschlussdauer	Invalid exclusion duration
+Keine temporären Ausschlüsse	No temporary exclusions
+Simulation abgeschlossen; keine Serverbefehle ausgeführt.	Simulation completed; no server commands executed.
+Aktion gespeichert. Bestätigte Serverdaten stehen im Live-Monitor.	Action saved. Confirmed server data is shown in the live monitor.
+Ereignis	Event
+Anzeigen	Show
+Zeit	Time
 `.trim().split('\n').map(line => line.split('\t'));
 
 catalog.push(...`
@@ -651,4 +792,9 @@ Speicherverzeichnis nicht verfuegbar	Storage directory is unavailable
 Serialisierung fehlgeschlagen	Serialization failed
 Temporaere Datei nicht moeglich	Could not create temporary file
 Schreibfehler	Write error
+Letzte Abstimmung	Last ballot
+Abgeschlossenes Wahlergebnis; kein aktueller Betriebsfehler.	Finished ballot result; not a current operational error.
+Wahlsieger	Vote winner
+Damals gemeldeter Fehler	Error reported at that time
+Keine aktuellen Betriebsdaten verfügbar.	No current operational data available.
 `.trim().split('\n').map(line => line.split('\t')));

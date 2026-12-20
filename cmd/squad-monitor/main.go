@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Sledro/hllrcon/internal/monitorconfig"
 	"github.com/Sledro/hllrcon/internal/monitoring"
 	"github.com/Sledro/hllrcon/rcon"
 	"github.com/Sledro/hllrcon/seeding"
@@ -56,7 +57,7 @@ func run() error {
 	}
 	defer client.Close()
 
-	log.Println("[SQUAD] RCON verbunden | DRY-RUN")
+	log.Printf("[SQUAD] RCON verbunden | EnvDryRun=%t | EnvPunish=%t", actionCfg.DryRun, actionCfg.PunishEnabled)
 
 	states := make(map[SquadKey]*SquadState)
 	leaderPresence := make(map[SquadKey]*LeaderPresence)
@@ -67,46 +68,108 @@ func run() error {
 	ticker := time.NewTicker(pollInterval)
 	defer ticker.Stop()
 
+	var lastLiveCfg SquadLiveConfig
+	haveLiveCfg := false
+	lastConfigError := ""
+	var lastMicCfg monitorconfig.Config
+
 	for range ticker.C {
+		liveCfg, liveErr := loadSquadLiveConfig()
+
+		if liveErr != nil {
+			if liveErr.Error() != lastConfigError {
+				log.Printf("[SQUAD-CONFIG] Ladefehler: %v", liveErr)
+				lastConfigError = liveErr.Error()
+			}
+		} else {
+			lastConfigError = ""
+
+			if !haveLiveCfg || liveCfg != lastLiveCfg {
+				log.Printf(
+					"[SQUAD-CONFIG] Erkannt | Aktiv=%t | ErsteWarnung=%d | Intervall=%d | StrafeNach=%d | Punish=%t",
+					liveCfg.Enabled,
+					liveCfg.FirstReminder,
+					liveCfg.WarningInterval,
+					liveCfg.PunishAfter,
+					liveCfg.PunishEnabled,
+				)
+
+				if haveLiveCfg {
+					clear(states)
+					clear(leaderPresence)
+					clear(punishmentTrackers)
+					clear(missingSquads)
+				}
+				lastLiveCfg = liveCfg
+				haveLiveCfg = true
+			}
+		}
 		players, err := getPlayers(client)
 		if err != nil {
 			return fmt.Errorf("Spielerabfrage: %w", err)
 		}
-
-		squads := detectSquads(players)
+		restrictions := ""
+		if actionCfg.DryRun || !actionCfg.PunishEnabled {
+			restrictions = "Bestrafung durch SQUAD_DRY_RUN oder SQUAD_ENABLE_PUNISH gesperrt"
+		}
+		monitorconfig.Acknowledge("squadlead", liveCfg, liveErr, restrictions)
+		micCfg, micErr := monitorconfig.Load("mic")
+		if micErr != nil || micCfg != lastMicCfg {
+			clear(leaderReminders)
+		}
+		if micErr == nil && micCfg != lastMicCfg {
+			log.Printf("[MIC-CONFIG] Uebernommen | Aktiv=%t | Erste=%d | Intervall=%d", micCfg.Enabled, micCfg.FirstReminder, micCfg.RepeatInterval)
+			lastMicCfg = micCfg
+		}
+		micRestrictions := ""
+		if actionCfg.DryRun {
+			micRestrictions = "Nachrichten durch SQUAD_DRY_RUN gesperrt"
+		}
+		monitorconfig.Acknowledge("mic", micCfg, micErr, micRestrictions)
 		now := time.Now()
-
-		// Squadleads beim Erkennen und danach alle 20 Minuten erinnern.
 		activeLeaders := make(map[string]bool)
-
-		for _, p := range players {
-			if !isLeadershipRole(p.Role) || p.ID == "" || p.Platoon == "" {
-				continue
-			}
-
-			activeLeaders[p.ID] = true
-
-			nextReminder, exists := leaderReminders[p.ID]
-			if !exists {
-				leaderReminders[p.ID] = now.Add(1 * time.Minute)
-				continue
-			}
-
-			if !now.Before(nextReminder) {
-				if err := sendSquadMessage(
-					client, actionCfg, p.ID, squadLeaderReminder(),
-				); err != nil {
-					log.Printf("[SQUAD] Officer-Hinweis fehlgeschlagen: %v", err)
+		if micErr == nil && micCfg.Enabled {
+			for _, p := range players {
+				if !isLeadershipRole(p.Role) || p.ID == "" || p.Platoon == "" {
+					continue
 				}
-				leaderReminders[p.ID] = now.Add(15 * time.Minute)
+				activeLeaders[p.ID] = true
+				due, exists := leaderReminders[p.ID]
+				if !exists {
+					leaderReminders[p.ID] = now.Add(time.Duration(micCfg.FirstReminder) * time.Minute)
+					continue
+				}
+				if !now.Before(due) {
+					message := micCfg.Message
+					if message == "" {
+						message = squadLeaderReminder()
+					}
+					message = monitorconfig.Render(message, micCfg)
+					if err := sendSquadMessage(client, actionCfg, p.ID, message); err != nil {
+						log.Printf("[MIC] Hinweis fehlgeschlagen: %v", err)
+						continue
+					}
+					leaderReminders[p.ID] = now.Add(time.Duration(micCfg.RepeatInterval) * time.Minute)
+				}
 			}
 		}
-
 		for id := range leaderReminders {
 			if !activeLeaders[id] {
 				delete(leaderReminders, id)
 			}
 		}
+		if liveErr != nil || !liveCfg.Enabled {
+			clear(states)
+			clear(leaderPresence)
+			clear(punishmentTrackers)
+			clear(missingSquads)
+			continue
+		}
+
+		tickCfg := actionCfg
+		tickCfg.PunishEnabled = tickCfg.PunishEnabled && liveCfg.PunishEnabled
+
+		squads := detectSquads(players)
 
 		for key := range states {
 			if _, exists := squads[key]; !exists {
@@ -163,46 +226,51 @@ func run() error {
 			if squad.HasLeader {
 				tracker.Reset()
 			} else {
-				eligible := tracker.EligiblePlayers(squad.Members, now)
+				eligible := tracker.EligiblePlayersAfter(squad.Members, now, time.Duration(liveCfg.PunishAfter)*time.Minute)
 
 				if state.LeaderlessSince.IsZero() ||
-					now.Sub(state.LeaderlessSince) < 10*time.Minute {
+					now.Sub(state.LeaderlessSince) < time.Duration(liveCfg.PunishAfter)*time.Minute {
 					eligible = nil
 				}
 
 				for _, member := range eligible {
+					if tickCfg.DryRun || !tickCfg.PunishEnabled {
+						continue
+					}
 					if err := punishSquadPlayer(
-						client, actionCfg, member.ID, squadPunishMessage(),
+						client, tickCfg, member.ID, squadPunishMessage(),
 					); err != nil {
 						log.Printf("[SQUAD] Punish fehlgeschlagen: %v", err)
 						continue
 					}
 
-					if actionCfg.DryRun || !actionCfg.PunishEnabled {
-						log.Printf("[SQUAD] Bestrafung nur simuliert | Spieler=%s", member.Name)
+					if !tickCfg.DryRun && tickCfg.PunishEnabled {
+						log.Printf("[SQUAD] PunishPlayer erfolgreich | Spieler=%s", member.Name)
 					}
 					tracker.MarkPunished(member.ID)
 					time.Sleep(300 * time.Millisecond)
 				}
 			}
-			action := state.Update(now, squad.HasLeader)
+			action := state.UpdateWithConfig(now, squad.HasLeader, liveCfg)
 
 			switch action {
 			case ActionWarning:
-				message := initialSquadWarning()
+				messageCfg := liveCfg
+				messageCfg.PunishEnabled = tickCfg.PunishEnabled && !tickCfg.DryRun
+				message := configuredSquadWarning(messageCfg, liveCfg.PunishAfter, true)
 
 				elapsed := now.Sub(state.LeaderlessSince)
-				if elapsed >= 5*time.Minute {
-					remaining := 10 - int(elapsed.Minutes())
+				if elapsed >= time.Duration(liveCfg.FirstReminder)*time.Minute {
+					remaining := liveCfg.PunishAfter - int(elapsed.Minutes())
 					if remaining < 1 {
 						remaining = 1
 					}
-					message = squadReminder(remaining)
+					message = configuredSquadWarning(messageCfg, remaining, false)
 				}
 
 				for _, member := range squad.Members {
 					if err := sendSquadMessage(
-						client, actionCfg, member.ID, message,
+						client, tickCfg, member.ID, message,
 					); err != nil {
 						log.Printf("[SQUAD] Warnung fehlgeschlagen: %v", err)
 					}
@@ -217,7 +285,7 @@ func run() error {
 }
 
 func main() {
-	log.Println("[SQUAD] Monitor v0.1 startet | DRY-RUN")
+	log.Println("[SQUAD] Monitor v0.1 startet")
 
 	for {
 		if err := run(); err != nil {

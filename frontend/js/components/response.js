@@ -1,11 +1,11 @@
 // Response handling component
 // Extracted from app.js lines 2029-2104
 
-import { successMessages } from '../core/config.js?v=0.10.0';
-import { AppState } from '../core/state.js?v=0.10.0';
-import { FormattingUtils } from '../utils/formatting.js?v=0.10.0';
-import { HelperUtils } from '../utils/helpers.js?v=0.10.0';
-import { I18n } from '../core/i18n.js?v=0.10.0';
+import { successMessages } from '../core/config.js?v=0.11.3';
+import { AppState } from '../core/state.js?v=0.11.3';
+import { FormattingUtils } from '../utils/formatting.js?v=0.11.3';
+import { HelperUtils } from '../utils/helpers.js?v=0.11.3';
+import { I18n } from '../core/i18n.js?v=0.11.3';
 
 export class ResponseComponent {
     // Show response in the response panel

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Sledro/hllrcon/internal/monitorconfig"
 	"github.com/Sledro/hllrcon/internal/monitoring"
 	"github.com/Sledro/hllrcon/rcon"
 )
@@ -142,9 +143,12 @@ func run() error {
 			return errors.New("GetAdminLog lieferte keinen Text")
 		}
 
-		if configPath := os.Getenv("CHAT_CONFIG_PATH"); configPath != "" {
-			monitor.ReloadSettings(configPath)
+		configPath, configErr := monitorconfig.ChatPath()
+		if configErr != nil {
+			cancel()
+			return fmt.Errorf("Chat-Konfigurationspfad: %w", configErr)
 		}
+		monitor.ReloadSettings(configPath)
 
 		monitor.ProcessLogs(ctx, logText)
 		cancel()

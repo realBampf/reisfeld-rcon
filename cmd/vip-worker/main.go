@@ -59,6 +59,7 @@ func run(ctx context.Context, reporter *monitoring.Reporter) error {
 		defer client.Close()
 	}
 	worker := rewards.Worker{Store: store, Client: client, Enabled: enabled, Expire: os.Getenv("VIP_REWARD_EXPIRE") == "true", ProtectionPath: os.Getenv("VIP_PROTECTION_PATH"), MutationLockPath: path + ".mutation.lock"}
+	reporter.SetFeatures(map[string]bool{"rewardEnabled": worker.Enabled, "expiryEnabled": worker.Expire})
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
 	for {

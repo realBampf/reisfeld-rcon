@@ -37,7 +37,13 @@ func (a *API) GetOperations(c *gin.Context) {
 	for _, name := range monitoring.Names {
 		statuses = append(statuses, monitoring.Read(os.Getenv("MONITOR_STATUS_DIR"), name, time.Now()))
 	}
-	result := gin.H{"updatedAt": time.Now().UTC(), "modules": statuses, "micParent": "squadlead", "rewardEnabled": os.Getenv("VIP_REWARD_ENABLE") == "true", "expiryEnabled": os.Getenv("VIP_REWARD_EXPIRE") == "true"}
+	result := gin.H{"updatedAt": time.Now().UTC(), "modules": statuses, "micParent": "squadlead"}
+	for _, status := range statuses {
+		if status.Name == "rewards" && status.Features != nil && status.Server == monitoring.ServerID(os.Getenv("RCON_HOST"), os.Getenv("RCON_PORT")) && time.Since(status.UpdatedAt) >= -5*time.Second && time.Since(status.UpdatedAt) < monitoring.StaleAfter {
+			result["rewardEnabled"] = status.Features["rewardEnabled"]
+			result["expiryEnabled"] = status.Features["expiryEnabled"]
+		}
+	}
 	path := os.Getenv("VIP_REWARD_DB")
 	if path == "" {
 		result["rewardError"] = "Dauerhafte VIP-Verwaltung ist nicht konfiguriert"

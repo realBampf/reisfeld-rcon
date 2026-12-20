@@ -1,5 +1,5 @@
-import { PlayersComponent } from './players.js?v=0.10.0';
-import { ApiService } from '../services/api.js?v=0.10.0';
+import { PlayersComponent } from './players.js?v=0.11.3';
+import { ApiService } from '../services/api.js?v=0.11.3';
 
 export class SeedingComponent {
     static maps = [
@@ -8,7 +8,8 @@ export class SeedingComponent {
         { name: 'Cam Ranh Port', id: 'wdeve_warfare_day', axis: 'X', blue: 'Links', verified: true },
         { name: 'Van Tuong', id: 'wdeva_warfare_day', axis: 'X umgekehrt', blue: 'Rechts', verified: true },
         { name: 'Hue Outskirts', id: 'wdevc_warfare_day', axis: 'Y', blue: 'Unten', verified: true },
-        { name: 'Thanh Hoa Bridge', id: 'wdevf_warfare_day', axis: 'Y', blue: 'Unten', verified: true }
+        { name: 'Thanh Hoa Bridge', id: 'wdevf_warfare_day', axis: 'Y', blue: 'Unten', verified: true },
+        { name: 'Khe Sanh', id: 'wdevg_warfare_day', axis: 'X', blue: 'Links', verified: true }
     ];
 
     static init() {
@@ -73,6 +74,10 @@ export class SeedingComponent {
 
             const data = await response.json();
 
+            const limit = document.getElementById('seedConfiguredLimit');
+            const limitDetail = document.getElementById('seedConfiguredLimitDetail');
+            if (limit) limit.textContent = data.playerLimit;
+            if (limitDetail) limitDetail.textContent = 'Seeding unter ' + data.playerLimit + ' Spielern (Laufzeitwert)';
             // Live-Serverdaten aktualisieren
             const mapNames = {
                 "wdevd_warfare_day": "Dak To Airfield",
@@ -80,7 +85,8 @@ export class SeedingComponent {
                 "wdeve_warfare_day": "Cam Ranh Port",
                 "wdeva_warfare_day": "Van Tuong",
                 "wdevc_warfare_day": "Hue Outskirts",
-                "wdevf_warfare_day": "Thanh Hoa Bridge"
+                "wdevf_warfare_day": "Thanh Hoa Bridge",
+                "wdevg_warfare_day": "Khe Sanh"
             };
 
             const currentMap = document.getElementById('seedCurrentMap');
@@ -181,14 +187,14 @@ export class SeedingComponent {
                         <h2>Seeding Manager</h2>
                         <p>Hell Let Loose Vietnam - Automod</p>
                     </div>
-                    
+
                 </div>
 
                 <div class="seeding-stats">
                     <div class="seeding-stat">
                         <span>Spielergrenze</span>
-                        <strong>40</strong>
-                        <small>Seeding unter 40 Spielern</small>
+                        <strong id="seedConfiguredLimit">–</strong>
+                        <small id="seedConfiguredLimitDetail">Laufzeitwerte werden geladen</small>
                     </div>
                     <div class="seeding-stat">
                         <span>Countdown</span>

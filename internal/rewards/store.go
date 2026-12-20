@@ -51,12 +51,13 @@ type ProtectedPlayer struct {
 }
 
 type Tracker struct {
-	Phase      string          `json:"phase"`
-	MapID      string          `json:"mapId"`
-	Active     bool            `json:"active"`
-	LastSeen   int64           `json:"lastSeen"`
-	Candidates map[string]bool `json:"candidates"`
-	Warning    string          `json:"warning,omitempty"`
+	Phase       string          `json:"phase"`
+	MapID       string          `json:"mapId"`
+	PlayerLimit int             `json:"playerLimit"`
+	Active      bool            `json:"active"`
+	LastSeen    int64           `json:"lastSeen"`
+	Candidates  map[string]bool `json:"candidates"`
+	Warning     string          `json:"warning,omitempty"`
 }
 
 func Open(path, serverID string) (*Store, error) {
@@ -207,9 +208,10 @@ func (s *Store) Observe(mapID string, count, limit int, approved bool, ids []str
 	if tracker.Candidates == nil {
 		return 0, errors.New("invalid attendance checkpoint")
 	}
-	if !approved || tracker.MapID != mapID {
+	if !approved || tracker.MapID != mapID || tracker.PlayerLimit != limit {
 		tracker = Tracker{MapID: mapID, Candidates: map[string]bool{}}
 	}
+	tracker.PlayerLimit = limit
 	active := approved && count < limit
 	if active && !tracker.Active {
 		tracker.Phase = newID()

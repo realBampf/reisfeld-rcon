@@ -3,14 +3,20 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY . .
-ARG VERSION=0.10.0-suite
+ARG VERSION=0.11.3-suite
+ARG GIT_COMMIT=unknown
+ARG BUILD_DATE=unknown
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go test -timeout 90s ./api ./internal/... ./rcon ./seeding ./cmd/...
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     mkdir -p /out && for target in hllrcon seeding-monitor chat-monitor squad-monitor welcome-monitor vip-worker reisfeld rewardsctl; do \
-    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags "-X main.Version=${VERSION}" -o /out/$target ./cmd/$target || exit 1; done
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags "-X main.Version=${VERSION} -X main.GitCommit=${GIT_COMMIT} -X main.BuildDate=${BUILD_DATE}" -o /out/$target ./cmd/$target || exit 1; done
 
 FROM alpine:3.22 AS runtime
+ARG VERSION=0.11.3-suite
+ARG GIT_COMMIT=unknown
+ARG BUILD_DATE=unknown
+LABEL org.opencontainers.image.version=$VERSION org.opencontainers.image.revision=$GIT_COMMIT org.opencontainers.image.created=$BUILD_DATE
 RUN apk add --no-cache ca-certificates tzdata tini && \
     addgroup -g 10001 -S reisfeld && adduser -u 10001 -S -G reisfeld reisfeld
 WORKDIR /app

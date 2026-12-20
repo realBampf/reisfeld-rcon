@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Sledro/hllrcon/internal/monitorconfig"
 	"github.com/Sledro/hllrcon/internal/monitoring"
 	"github.com/Sledro/hllrcon/rcon"
 	"github.com/Sledro/hllrcon/seeding"
@@ -49,22 +50,27 @@ func getPlayers(client *rcon.Client) ([]seeding.Player, error) {
 	return seeding.ParsePlayers(response.ContentBody)
 }
 
-func sendWelcome(client *rcon.Client, playerID string) error {
-	message := welcomeMessage
+func sendWelcome(client *rcon.Client, playerID string, cfg monitorconfig.Config) error {
+	message := cfg.Message
+	if message == "" {
+		message = welcomeMessage
+	}
 
 	configPath := os.Getenv("SEEDING_CONFIG_PATH")
-	if configPath != "" {
+	{
 		settings, configErr := loadWelcomeSeedingSettings(configPath)
 		if configErr != nil {
 			log.Printf("[WELCOME] Seeding-Konfiguration: %v", configErr)
 		} else {
+			cfg.PlayerLimit = settings.PlayerLimit
+			cfg.GraceSeconds = settings.GraceSeconds
 			session, sessionErr := getSession(client)
 			if sessionErr != nil {
 				log.Printf("[WELCOME] Session-Abfrage: %v", sessionErr)
 			} else {
-				message = welcomeMessageForSeeding(
-					shouldShowSeedingRules(session, settings),
-				)
+				if shouldShowSeedingRules(session, settings) {
+					message += "\n\n" + monitorconfig.SeedingRules(settings)
+				}
 			}
 		}
 	}
@@ -72,7 +78,7 @@ func sendWelcome(client *rcon.Client, playerID string) error {
 		"MessagePlayer",
 		map[string]string{
 			"PlayerId": playerID,
-			"Message":  message,
+			"Message":  monitorconfig.Render(message, cfg),
 		},
 	)
 	if err != nil {
@@ -135,12 +141,42 @@ func run() error {
 	ticker := time.NewTicker(pollInterval)
 	defer ticker.Stop()
 
+	var lastCfg monitorconfig.Config
 	for range ticker.C {
+		cfg, configErr := monitorconfig.Load("welcome")
 		players, err := getPlayers(client)
 		if err != nil {
 			return err
 		}
 
+		restrictions := ""
+		if dryRun {
+			restrictions = "Nachrichten durch WELCOME_DRY_RUN gesperrt"
+		}
+		monitorconfig.Acknowledge("welcome", cfg, configErr, restrictions)
+		if configErr != nil {
+			log.Printf("[WELCOME-CONFIG] Ladefehler: %v", configErr)
+			clear(pending)
+			clear(reminders)
+			continue
+		}
+		if cfg != lastCfg {
+			log.Printf("[WELCOME-CONFIG] Uebernommen | Aktiv=%t | Begruessung=%ds | Erinnerung=%t | Nach=%ds", cfg.Enabled, cfg.WelcomeDelay, cfg.ReminderEnabled, cfg.ReminderDelay)
+			for id := range pending {
+				pending[id] = time.Now().Add(time.Duration(cfg.WelcomeDelay) * time.Second)
+			}
+			for id := range reminders {
+				reminders[id] = time.Now().Add(time.Duration(cfg.ReminderDelay) * time.Second)
+			}
+			lastCfg = cfg
+		}
+		if !cfg.Enabled {
+			clear(pending)
+			clear(reminders)
+		}
+		if !cfg.ReminderEnabled {
+			clear(reminders)
+		}
 		present := make(map[string]bool)
 
 		for _, p := range players {
@@ -153,18 +189,22 @@ func run() error {
 
 			if !known[p.ID] {
 				known[p.ID] = true
-				pending[p.ID] = time.Now().Add(welcomeDelay)
+				if cfg.Enabled {
+					pending[p.ID] = time.Now().Add(time.Duration(cfg.WelcomeDelay) * time.Second)
+				}
 				log.Printf("[WELCOME] Neuer Spieler erkannt: %s", p.Name)
 			}
 
 			if due, waiting := pending[p.ID]; waiting && !time.Now().Before(due) {
 				if dryRun {
 					log.Printf("[DRY-RUN] Begruessung fuer %s", p.Name)
-				} else if err := sendWelcome(client, p.ID); err != nil {
+				} else if err := sendWelcome(client, p.ID, cfg); err != nil {
 					log.Printf("[ERROR] %s: %v", p.Name, err)
 				} else {
 					log.Printf("[WELCOME] Begruessung an %s gesendet", p.Name)
-					reminders[p.ID] = time.Now().Add(seedingReminderDelay)
+					if cfg.ReminderEnabled {
+						reminders[p.ID] = time.Now().Add(time.Duration(cfg.ReminderDelay) * time.Second)
+					}
 				}
 
 				delete(pending, p.ID)
@@ -173,7 +213,7 @@ func run() error {
 				delete(reminders, p.ID)
 
 				configPath := os.Getenv("SEEDING_CONFIG_PATH")
-				if configPath != "" {
+				{
 					settings, configErr := loadWelcomeSeedingSettings(configPath)
 					if configErr != nil {
 						log.Printf("[REMINDER] Konfiguration: %v", configErr)
@@ -189,7 +229,7 @@ func run() error {
 									"MessagePlayer",
 									map[string]string{
 										"PlayerId": p.ID,
-										"Message":  seedingWelcomeMessage,
+										"Message":  monitorconfig.SeedingRules(settings),
 									},
 								)
 								if sendErr != nil || response == nil || response.StatusCode != 200 {

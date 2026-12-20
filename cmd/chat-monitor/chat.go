@@ -5,8 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/Sledro/hllrcon/internal/chatlog"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -14,75 +14,9 @@ import (
 
 const discordInvite = "Discord-Link noch nicht eingerichtet / Discord invite not configured."
 
-type ChatEvent struct {
-	Timestamp string
-	Channel   string
-	Player    string
-	Team      string
-	PlayerID  string
-	Message   string
-}
+type ChatEvent = chatlog.Event
 
-var chatPattern = regexp.MustCompile(
-	`CHAT\[([^\]]+)\]\[(.+)\]:\s*(.*)$`,
-)
-
-var timestampPattern = regexp.MustCompile(
-	`\((\d{9,})\)\]\s*CHAT\[`,
-)
-
-// ParseChatLine erkennt klassische HLL-Chat-Logeintraege.
-// Andere Logeintraege werden ignoriert.
-func ParseChatLine(line string) (ChatEvent, bool) {
-	match := chatPattern.FindStringSubmatch(line)
-	if len(match) != 4 {
-		return ChatEvent{}, false
-	}
-
-	subject := strings.TrimSpace(match[2])
-
-	// Format: Spielername(Team/PlayerID)
-	open := strings.LastIndex(subject, "(")
-	close := strings.LastIndex(subject, ")")
-
-	if open < 0 || close <= open {
-		return ChatEvent{}, false
-	}
-
-	identity := subject[open+1 : close]
-	slash := strings.LastIndex(identity, "/")
-	if slash < 0 {
-		return ChatEvent{}, false
-	}
-
-	playerID := strings.TrimSpace(identity[slash+1:])
-	if playerID == "" {
-		return ChatEvent{}, false
-	}
-
-	event := ChatEvent{
-		Channel:  strings.TrimSpace(match[1]),
-		Player:   strings.TrimSpace(subject[:open]),
-		Team:     strings.TrimSpace(identity[:slash]),
-		PlayerID: playerID,
-		Message:  strings.TrimSpace(match[3]),
-	}
-
-	if timestamp := timestampPattern.FindStringSubmatch(line); len(timestamp) == 2 {
-		event.Timestamp = timestamp[1]
-	} else {
-		// Ohne stabilen Log-Zeitstempel duerfen wir keine
-		// wiederholten Aktionen ausloesen.
-		return ChatEvent{}, false
-	}
-
-	return event, true
-}
-
-func (e ChatEvent) Key() string {
-	return e.Timestamp + "|" + e.PlayerID + "|" +
-		e.Channel + "|" + e.Message
-}
+func ParseChatLine(line string) (ChatEvent, bool) { return chatlog.Parse(line) }
 
 type Command struct {
 	Name string
@@ -141,43 +75,7 @@ func NewChatMonitor(webhookURL string, messenger Messenger) *ChatMonitor {
 	}
 }
 
-func extractChatLines(raw string) []string {
-	var structured struct {
-		Entries []struct {
-			Message string `json:"message"`
-		} `json:"entries"`
-	}
-
-	if err := json.Unmarshal([]byte(raw), &structured); err == nil &&
-		structured.Entries != nil {
-		lines := make([]string, 0, len(structured.Entries))
-
-		for _, entry := range structured.Entries {
-			if entry.Message != "" {
-				lines = append(lines, entry.Message)
-			}
-		}
-		return lines
-	}
-
-	var arrayEntries []struct {
-		Message string `json:"message"`
-	}
-
-	if err := json.Unmarshal([]byte(raw), &arrayEntries); err == nil &&
-		arrayEntries != nil {
-		lines := make([]string, 0, len(arrayEntries))
-
-		for _, entry := range arrayEntries {
-			if entry.Message != "" {
-				lines = append(lines, entry.Message)
-			}
-		}
-		return lines
-	}
-
-	return strings.Split(raw, "\n")
-}
+func extractChatLines(raw string) []string { return chatlog.Lines(raw) }
 func (m *ChatMonitor) ProcessLogs(ctx context.Context, logText string) {
 	now := time.Now()
 
@@ -274,9 +172,7 @@ func (m *ChatMonitor) handleCommand(
 		cooldown = 30 * time.Second
 
 	case "!seed":
-		reply = "SEEDING\n" +
-			"Bis 40 Spieler nur um den mittleren Punkt kaempfen.\n" +
-			"Feindliche Sektoren nicht betreten."
+		reply = renderConfiguredReply("seed", "SEEDING\n{seedingRules}")
 		cooldown = 30 * time.Second
 
 	case "!admin", "!report":

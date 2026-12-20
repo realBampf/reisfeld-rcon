@@ -1,16 +1,17 @@
 // Main application orchestrator
 // Streamlined from the original 2200+ line app.js to ~150 lines
 
-import { AppState } from './core/state.js?v=0.10.0';
-import { ApiService } from './services/api.js?v=0.10.0';
-import { ThemeComponent, DeveloperModeComponent } from './components/theme.js?v=0.10.0';
-import { ConnectionComponent } from './components/connection.js?v=0.10.0';
-import { CommandsComponent } from './components/commands.js?v=0.10.0';
-import { ResponseComponent } from './components/response.js?v=0.10.0';
-import { PlayersComponent } from './components/players.js?v=0.10.0';
-import { SeedingComponent } from './components/seeding.js?v=0.10.0';
-import { MonitorsComponent } from './components/monitors.js?v=0.10.0';
-import { I18n } from './core/i18n.js?v=0.10.0';
+import { AppState } from './core/state.js?v=0.11.3';
+import { ApiService } from './services/api.js?v=0.11.3';
+import { ThemeComponent, DeveloperModeComponent } from './components/theme.js?v=0.11.3';
+import { ConnectionComponent } from './components/connection.js?v=0.11.3';
+import { CommandsComponent } from './components/commands.js?v=0.11.3';
+import { ResponseComponent } from './components/response.js?v=0.11.3';
+import { PlayersComponent } from './components/players.js?v=0.11.3';
+import { SeedingComponent } from './components/seeding.js?v=0.11.3';
+import { MonitorsComponent } from './components/monitors.js?v=0.11.3';
+import { I18n } from './core/i18n.js?v=0.11.3';
+import './components/vote4map.js?v=0.11.3';
 
 class App {
     constructor() {

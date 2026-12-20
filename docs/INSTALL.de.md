@@ -12,8 +12,8 @@ Paket und zugehörige Prüfsummen aus demselben Release herunterladen, prüfen u
 
 ```bash
 sha256sum -c SHA256SUMS
-tar -xzf reisfeld-suite-0.10.0-linux-amd64.tar.gz
-cd reisfeld-suite-0.10.0-linux-amd64
+tar -xzf reisfeld-suite-0.11.3-linux-amd64.tar.gz
+cd reisfeld-suite-0.11.3-linux-amd64
 sudo bash install.sh install
 ```
 

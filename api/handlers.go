@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/Sledro/hllrcon/internal/vote4map"
 	"github.com/Sledro/hllrcon/maps"
 	"github.com/Sledro/hllrcon/rcon"
 	"github.com/Sledro/hllrcon/session"
@@ -20,6 +21,7 @@ type API struct {
 	buildDate      string
 	secureCookie   bool
 	rconConfig     RCONConfig
+	vote4map       *vote4map.Engine
 }
 
 type RCONConfig struct {

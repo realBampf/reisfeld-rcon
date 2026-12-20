@@ -11,12 +11,25 @@ const (
 )
 
 type SquadState struct {
-	LeaderlessSince time.Time
-	LastWarning     time.Time
-	Punished        bool
+	LeaderlessSince   time.Time
+	LastWarning       time.Time
+	FirstReminderSent bool
+	Punished          bool
 }
 
 func (s *SquadState) Update(now time.Time, hasLeader bool) SquadAction {
+	return s.UpdateWithConfig(now, hasLeader, SquadLiveConfig{
+		FirstReminder:   5,
+		WarningInterval: 1,
+		PunishAfter:     10,
+	})
+}
+
+func (s *SquadState) UpdateWithConfig(
+	now time.Time,
+	hasLeader bool,
+	cfg SquadLiveConfig,
+) SquadAction {
 	if hasLeader {
 		*s = SquadState{}
 		return ActionNone
@@ -30,17 +43,20 @@ func (s *SquadState) Update(now time.Time, hasLeader bool) SquadAction {
 
 	elapsed := now.Sub(s.LeaderlessSince)
 
-	// Erste Erinnerung nach 5 Minuten.
-	if elapsed >= 5*time.Minute &&
-		elapsed < 10*time.Minute &&
-		now.Sub(s.LastWarning) >= time.Minute {
+	firstReminder := time.Duration(cfg.FirstReminder) * time.Minute
+	warningInterval := time.Duration(cfg.WarningInterval) * time.Minute
+	punishAfter := time.Duration(cfg.PunishAfter) * time.Minute
 
+	if elapsed >= firstReminder &&
+		elapsed < punishAfter &&
+		(!s.FirstReminderSent || now.Sub(s.LastWarning) >= warningInterval) {
+
+		s.FirstReminderSent = true
 		s.LastWarning = now
 		return ActionWarning
 	}
 
-	// Einmalige Bestrafung nach 10 Minuten.
-	if elapsed >= 10*time.Minute && !s.Punished {
+	if elapsed >= punishAfter && !s.Punished {
 		s.Punished = true
 		return ActionPunish
 	}
