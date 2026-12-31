@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - 2026-12-31
+
+- Replace Qonzer sponsorship branding with the Reisegruppe Reisfeld emblem in
+  the dashboard header, including the responsive mobile layout.
+- Remove malformed duplicate translation entries and use clean German and
+  English response controls, including copy success and failure feedback.
+- Add regression coverage for the response-control translations. No server
+  settings, RCON commands, monitors or player data behavior changed.
+
 Vote4Map verification covers simulated ballots and rotation. The live admin
 notice check described below does not verify end-to-end voting or map changes
 on a live server. See [operating notes](docs/VOTE4MAP.md).

@@ -32,3 +32,11 @@ test('each catalog entry has two texts and matching named placeholders', () => {
         assert.deepEqual(variables(pair[0]), variables(pair[1]), pair[0]);
     }
 });
+
+
+test('response controls have clean bilingual labels', () => {
+    assert.equal(translate('Privacy First', 'de'), 'Datenschutz zuerst');
+    assert.equal(translate('Copy Response', 'de'), 'Antwort kopieren');
+    assert.equal(translate('Datenschutz zuerst', 'en'), 'Privacy First');
+    assert.equal(translate('Antwort kopieren', 'en'), 'Copy Response');
+});

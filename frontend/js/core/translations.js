@@ -22,8 +22,6 @@ Entwicklermodus umschalten	Toggle developer mode
 Antwort	Response
 Datenschutz zuerst	Privacy First
 Antwort kopieren	Copy Response
-ðŸ”’ Privacy First	Privacy First
-ðŸ“‹ Copy Response	Copy Response
 Zum Ausführen von Befehlen mit dem Server verbinden	Connect to your server to start executing commands
 Noch kein Befehl ausgeführt	No command executed yet
 Keine Protokolle, Zugangsdaten oder Befehle werden von diesem Tool zu Ihrem Schutz gespeichert	No logs, credentials, or commands are stored by this tool for your privacy

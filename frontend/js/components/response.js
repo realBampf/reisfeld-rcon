@@ -84,11 +84,11 @@ export class ResponseComponent {
 
             if (result.success) {
                 // Visual feedback
-                copyBtn.textContent = "✓ Copied!";
+                copyBtn.textContent = "Copied!";
                 copyBtn.classList.add("copied");
 
                 setTimeout(() => {
-                    copyBtn.textContent = "📋 Copy Response";
+                    copyBtn.textContent = "Copy Response";
                     copyBtn.classList.remove("copied");
                 }, 2000);
             } else {
@@ -96,9 +96,9 @@ export class ResponseComponent {
             }
         } catch (err) {
             console.error("Failed to copy:", err);
-            copyBtn.textContent = "✗ Failed";
+            copyBtn.textContent = "Failed";
             setTimeout(() => {
-                copyBtn.textContent = "📋 Copy Response";
+                copyBtn.textContent = "Copy Response";
             }, 2000);
         }
     }

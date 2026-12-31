@@ -619,14 +619,14 @@ export class CommandsComponent {
                                 class="privacy-badge"
                                 title="No logs, credentials, or commands are stored by this tool for your privacy"
                             >
-                                🔒 Privacy First
+                                Privacy First
                             </span>
                             <button
                                 class="copy-button small"
                                 onclick="copyResponse()"
                                 id="copyBtn"
                             >
-                                📋 Copy Response
+                                Copy Response
                             </button>
                         </div>
                     </div>
